@@ -23,6 +23,8 @@ Statements, in terms of the definitions of this development, of
 
 noncomputable section
 
+open Filter Topology
+
 namespace NormAttainment.Construction
 
 variable {𝕜 : Type*} [RCLike 𝕜] (S : Setup)
@@ -55,57 +57,57 @@ theorem dense_F₀ : Dense (F₀ 𝕜 S : Set 𝕜) := by
         have e2 : |RCLike.im z - q₂| < r / 4 := abs_sub_lt_iff.2 ⟨by linarith, by linarith⟩
         linarith
 
-/-- **Duality for `ℓ_q`, `q = 32`, with coefficients in `F₀`**: if `|∑_l β_l a_l| ≤ B` for all
-`β` over `F₀` with `‖β‖_{q'} ≤ 1`, then `‖a‖_q ≤ B`. -/
-theorem rpow_sum_le_of_dual {s : Finset ℕ} {a : ℕ → 𝕜} {B : ℝ}
-    (hB : ∀ β : ℕ → 𝕜, (∀ l, β l ∈ F₀ 𝕜 S) → ∑ l ∈ s, ‖β l‖ ^ qDual ≤ 1 →
+/-- **Duality for `ℓ_p` with coefficients in `F₀`** (`1 < p`, `p'` the conjugate exponent): if
+`|∑_l β_l a_l| ≤ B` for all `β` over `F₀` with `‖β‖_{p'} ≤ 1`, then `‖a‖_p ≤ B`. -/
+theorem rpow_sum_le_of_dual_gen {p p' : ℝ} (hp : 1 < p) (hp' : 0 < p') (hpp : (p - 1) * p' = p)
+    {s : Finset ℕ} {a : ℕ → 𝕜} {B : ℝ}
+    (hB : ∀ β : ℕ → 𝕜, (∀ l, β l ∈ F₀ 𝕜 S) → ∑ l ∈ s, ‖β l‖ ^ p' ≤ 1 →
       ‖∑ l ∈ s, β l * a l‖ ≤ B) :
-    (∑ l ∈ s, ‖a l‖ ^ qExp) ^ (1 / qExp) ≤ B := by
-  have hq : qExp = 32 := rfl
-  have hq' : qDual = 32 / 31 := rfl
+    (∑ l ∈ s, ‖a l‖ ^ p) ^ (1 / p) ≤ B := by
+  have hp0 : 0 < p := by linarith
   have hB0 : 0 ≤ B := le_trans (norm_nonneg _) (hB 0 (fun _ => zero_mem _) (by
-    simp [Real.zero_rpow qDual_pos.ne']))
-  set N := (∑ l ∈ s, ‖a l‖ ^ qExp) ^ (1 / qExp) with hNdef
+    simp [Real.zero_rpow hp'.ne']))
+  set N := (∑ l ∈ s, ‖a l‖ ^ p) ^ (1 / p) with hNdef
   by_contra hNB
   push Not at hNB
   have hN : 0 < N := lt_of_le_of_lt hB0 hNB
-  have hsum0 : 0 ≤ ∑ l ∈ s, ‖a l‖ ^ qExp :=
+  have hsum0 : 0 ≤ ∑ l ∈ s, ‖a l‖ ^ p :=
     Finset.sum_nonneg fun l _ => Real.rpow_nonneg (norm_nonneg _) _
-  have hNq : N ^ qExp = ∑ l ∈ s, ‖a l‖ ^ qExp := by
-    rw [hNdef, one_div, Real.rpow_inv_rpow hsum0 qExp_pos.ne']
+  have hNq : N ^ p = ∑ l ∈ s, ‖a l‖ ^ p := by
+    rw [hNdef, one_div, Real.rpow_inv_rpow hsum0 hp0.ne']
   -- the dual vector
-  let r : ℕ → ℝ := fun l => (‖a l‖ / N) ^ (qExp - 1)
+  let r : ℕ → ℝ := fun l => (‖a l‖ / N) ^ (p - 1)
   let γ : ℕ → 𝕜 := fun l => if a l = 0 then 0 else ((r l / ‖a l‖ : ℝ) : 𝕜) * (starRingEnd 𝕜) (a l)
-  have hγa : ∀ l, γ l * a l = ((‖a l‖ ^ qExp / N ^ (qExp - 1) : ℝ) : 𝕜) := by
+  have hγa : ∀ l, γ l * a l = ((‖a l‖ ^ p / N ^ (p - 1) : ℝ) : 𝕜) := by
     intro l
     by_cases hl : a l = 0
-    · simp [γ, hl, Real.zero_rpow qExp_pos.ne']
+    · simp [γ, hl, Real.zero_rpow hp0.ne']
     · have hpos : 0 < ‖a l‖ := norm_pos_iff.2 hl
       simp only [γ, hl, ite_false]
       rw [mul_assoc, RCLike.conj_mul, ← RCLike.ofReal_pow, ← RCLike.ofReal_mul]
       congr 1
       simp only [r]
-      rw [Real.div_rpow (norm_nonneg _) hN.le, show qExp = (qExp - 1) + 1 by ring,
+      rw [Real.div_rpow (norm_nonneg _) hN.le, show p = (p - 1) + 1 by ring,
         Real.rpow_add hpos, Real.rpow_one, add_sub_cancel_right]
       field_simp
-  have hγn : ∀ l, ‖γ l‖ ^ qDual = ‖a l‖ ^ qExp / N ^ qExp := by
+  have hγn : ∀ l, ‖γ l‖ ^ p' = ‖a l‖ ^ p / N ^ p := by
     intro l
     by_cases hl : a l = 0
-    · simp [γ, hl, Real.zero_rpow qExp_pos.ne', Real.zero_rpow qDual_pos.ne']
+    · simp [γ, hl, Real.zero_rpow hp0.ne', Real.zero_rpow hp'.ne']
     · have hpos : 0 < ‖a l‖ := norm_pos_iff.2 hl
       simp only [γ, hl, ite_false, norm_mul, RCLike.norm_ofReal, RCLike.norm_conj]
       have hr0 : 0 ≤ r l := Real.rpow_nonneg (div_nonneg (norm_nonneg _) hN.le) _
       rw [abs_of_nonneg (div_nonneg hr0 hpos.le), div_mul_cancel₀ _ hpos.ne']
       simp only [r]
-      rw [← Real.rpow_mul (div_nonneg (norm_nonneg _) hN.le), hq, hq',
-        show ((32 : ℝ) - 1) * (32 / 31) = 32 by norm_num, Real.div_rpow (norm_nonneg _) hN.le]
+      rw [← Real.rpow_mul (div_nonneg (norm_nonneg _) hN.le), hpp,
+        Real.div_rpow (norm_nonneg _) hN.le]
   have hsumγa : ∑ l ∈ s, γ l * a l = (N : 𝕜) := by
     simp only [hγa]
     rw [← RCLike.ofReal_sum, ← Finset.sum_div, ← hNq]
     congr 1
     rw [Real.rpow_sub hN, Real.rpow_one]
     field_simp
-  have hsumγn : ∑ l ∈ s, ‖γ l‖ ^ qDual = 1 := by
+  have hsumγn : ∑ l ∈ s, ‖γ l‖ ^ p' = 1 := by
     simp only [hγn]
     rw [← Finset.sum_div, ← hNq, div_self (Real.rpow_pos_of_pos hN _).ne']
   -- a scaled dual vector strictly inside the ball, beating `B`
@@ -117,22 +119,22 @@ theorem rpow_sum_le_of_dual {s : Finset ℕ} {a : ℕ → 𝕜} {B : ℝ}
     rw [hc]
     have : B / N * N = B := div_mul_cancel₀ _ hN.ne'
     nlinarith
-  have hcont1 : Continuous fun β : ℕ → 𝕜 => ∑ l ∈ s, ‖β l‖ ^ qDual :=
+  have hcont1 : Continuous fun β : ℕ → 𝕜 => ∑ l ∈ s, ‖β l‖ ^ p' :=
     continuous_finsetSum _ fun l _ =>
       (continuous_apply l : Continuous fun β : ℕ → 𝕜 => β l).norm.rpow_const
-        fun _ => Or.inr qDual_pos.le
+        fun _ => Or.inr hp'.le
   have hcont2 : Continuous fun β : ℕ → 𝕜 => ‖∑ l ∈ s, β l * a l‖ :=
     (continuous_finsetSum _ fun l _ =>
       (continuous_apply l : Continuous fun β : ℕ → 𝕜 => β l).mul continuous_const).norm
-  have hU : IsOpen {β : ℕ → 𝕜 | ∑ l ∈ s, ‖β l‖ ^ qDual < 1 ∧ B < ‖∑ l ∈ s, β l * a l‖} :=
+  have hU : IsOpen {β : ℕ → 𝕜 | ∑ l ∈ s, ‖β l‖ ^ p' < 1 ∧ B < ‖∑ l ∈ s, β l * a l‖} :=
     (isOpen_lt hcont1 continuous_const).inter (isOpen_lt continuous_const hcont2)
   have hmem : (fun l => (c : 𝕜) * γ l) ∈
-      {β : ℕ → 𝕜 | ∑ l ∈ s, ‖β l‖ ^ qDual < 1 ∧ B < ‖∑ l ∈ s, β l * a l‖} := by
+      {β : ℕ → 𝕜 | ∑ l ∈ s, ‖β l‖ ^ p' < 1 ∧ B < ‖∑ l ∈ s, β l * a l‖} := by
     constructor
     · simp only [norm_mul, RCLike.norm_ofReal, abs_of_nonneg hc0]
       simp_rw [Real.mul_rpow hc0 (norm_nonneg _)]
       rw [← Finset.mul_sum, hsumγn, mul_one]
-      exact Real.rpow_lt_one hc0 hc1 qDual_pos
+      exact Real.rpow_lt_one hc0 hc1 hp'
     · simp_rw [mul_assoc]
       rw [← Finset.mul_sum, hsumγa, ← RCLike.ofReal_mul, RCLike.norm_ofReal,
         abs_of_nonneg (mul_nonneg hc0 hN.le)]
@@ -142,6 +144,13 @@ theorem rpow_sum_le_of_dual {s : Finset ℕ} {a : ℕ → 𝕜} {B : ℝ}
     simpa [Set.pi] using this
   obtain ⟨β, hβF, hβU⟩ := hdense.exists_mem_open hU ⟨_, hmem⟩
   exact absurd (hB β hβF hβU.1.le) (not_le.2 hβU.2)
+
+/-- **Duality for `ℓ_q`, `q = 32`, with coefficients in `F₀`**. -/
+theorem rpow_sum_le_of_dual {s : Finset ℕ} {a : ℕ → 𝕜} {B : ℝ}
+    (hB : ∀ β : ℕ → 𝕜, (∀ l, β l ∈ F₀ 𝕜 S) → ∑ l ∈ s, ‖β l‖ ^ qDual ≤ 1 →
+      ‖∑ l ∈ s, β l * a l‖ ≤ B) :
+    (∑ l ∈ s, ‖a l‖ ^ qExp) ^ (1 / qExp) ≤ B :=
+  rpow_sum_le_of_dual_gen S (by norm_num [qExp]) qDual_pos (by norm_num [qExp, qDual]) hB
 
 /-- Successive atoms with coefficients over `F₀` in the unit ball of `ℓ_{q'}` form (up to the
 factor `c_*`) a group atom with assigned interval starting at `t₀`. -/
@@ -397,23 +406,312 @@ theorem exists_atom_full {ρ : Record 𝕜} (hρ : ρ.Valid S (V 𝕜 S)) (θ : 
   rw [hblk_label k hk', qCoef_self h2, smul_smul, ← RCLike.ofReal_mul,
     div_mul_cancel₀ _ hsL.ne', smul_smul]
 
+/-! ### The `ℓ_4` bounds (low:four) -/
+
+/-- The weight `s_K` (strong rule) or `t_K` (weak rule). -/
+def ruleWeight (strong : Bool) (K : ℕ) : ℝ := if strong then sL K else tL K
+
+theorem ruleWeight_nonneg (strong : Bool) (K : ℕ) : 0 ≤ ruleWeight strong K := by
+  unfold ruleWeight; split_ifs; exacts [sL_nonneg K, tL_nonneg K]
+
+/-- The value `w_n Q_n(y)` of the block functional of a block test at label `n`, with the
+weight of the rule `strong`. -/
+def blockTestVal (strong : Bool) (B : BlockTest 𝕜) (n : ℕ) (y : Space 𝕜 S) : 𝕜 :=
+  ((ruleWeight strong B.record.root * qCoef n B.r : ℝ) : 𝕜) *
+    ∑ j ∈ B.R, B.θ j * toDual 𝕜 S (B.record.entry B.blk j).d y
+
+theorem norm_blockTestVal (strong : Bool) (B : BlockTest 𝕜) (n : ℕ) (y : Space 𝕜 S) :
+    ‖blockTestVal S strong B n y‖ = ruleWeight strong B.record.root * B.eval S n y := by
+  rw [blockTestVal, norm_mul, RCLike.norm_ofReal,
+    abs_of_nonneg (mul_nonneg (ruleWeight_nonneg _ _) (qCoef_nonneg _ _)), BlockTest.eval,
+    mul_assoc]
+
+/-- **Record atoms with free data**: for block tests `B n` at the labels `n ∈ A` (all blocks of
+one root from the same record under the strong rule) and coefficients `β` over `F₀` in the unit
+ball of `ℓ_{4/3}`, `|∑_n β_n w_n Q_n(y)| ≤ ‖y‖`, since `∑_n β_n w_n Q_n` is a record atom (with
+assigned interval and footprint starting at `t₀`). -/
+theorem norm_sum_blockTestVal_le (strong : Bool) (A : Finset ℕ) (B : ℕ → BlockTest 𝕜)
+    (hB : ∀ n ∈ A, (B n).Valid S n)
+    (hstrong : strong = true → ∀ n ∈ A, ∀ n' ∈ A,
+      (B n).record.root = (B n').record.root → (B n).record = (B n').record)
+    (β : ℕ → 𝕜) (hβF : ∀ n, β n ∈ F₀ 𝕜 S) (hβ : ∑ n ∈ A, ‖β n‖ ^ (4 / 3 : ℝ) ≤ 1)
+    (y : Space 𝕜 S) :
+    ‖∑ n ∈ A, β n * blockTestVal S strong (B n) n y‖ ≤ ‖y‖ := by
+  classical
+  let D : RecordAtomData 𝕜 :=
+    { strong := strong, A := A, record := fun n => (B n).record, blk := fun n => (B n).blk,
+      r := fun n => (B n).r, R := fun n => (B n).R, θ := fun n => (B n).θ, α := β }
+  have hD : D.Valid S (V 𝕜 S) :=
+    { record_valid := fun n hn => (hB n hn).record_valid
+      blk_lt := fun n hn => (hB n hn).blk_lt
+      label_eq := fun n hn => (hB n hn).label_eq
+      strong_rule := hstrong
+      r_pos := fun n hn => (hB n hn).r_pos
+      r_le := fun n hn => (hB n hn).r_le
+      R_sub := fun n hn => (hB n hn).R_sub
+      card_R := fun n hn => (hB n hn).card_R
+      θ_sign := fun n hn => (hB n hn).θ_sign
+      α_mem := fun n _ => hβF n
+      α_norm := hβ }
+  have hentry_mem : ∀ n ∈ A, ∀ j ∈ (B n).R,
+      (B n).record.entry (B n).blk j ∈ (B n).record.entries := fun n hn j hj =>
+    Record.entry_mem_entries
+      (by rw [(hB n hn).record_valid.length_blocks]; exact (hB n hn).blk_lt)
+      (by
+        rw [(hB n hn).record_valid.length_block _ (hB n hn).blk_lt, (hB n hn).label_eq]
+        exact Finset.mem_range.1 ((hB n hn).R_sub hj))
+  set hi := S.t₀ + ∑ n ∈ A, ((B n).record.entries.map fun e => e.I.hi).sum
+  let I : LevelInterval := ⟨S.t₀, hi, Nat.le_add_right _ _⟩
+  have hsub : ∀ n ∈ A, ∀ e ∈ (B n).record.entries, e.I ⊆ I := fun n hn e he => by
+    refine ⟨((hB n hn).record_valid.entry_valid e he).t₀_le, ?_⟩
+    have h1 := List.le_sum_of_mem
+      (List.mem_map.2 ⟨e, he, rfl⟩ : e.I.hi ∈ (B n).record.entries.map fun e => e.I.hi)
+    have h2 := Finset.single_le_sum
+      (f := fun n => ((B n).record.entries.map fun e => e.I.hi).sum)
+      (fun _ _ => Nat.zero_le _) hn
+    show e.I.hi ≤ S.t₀ + _
+    omega
+  have hI : D.Admissible S I I :=
+    { J_sub := LevelInterval.subset_refl _
+      t₀_le := le_rfl
+      entry_sub := fun n hn j hj => hsub n hn _ (hentry_mem n hn j hj)
+      footprint_sub := fun n hn j hj k hk => by
+        have he := hentry_mem n hn j hj
+        have hv := (hB n hn).record_valid.entry_valid _ he
+        have hb := basic_of_mem_V S _ (hv.atom_mem k hk)
+        exact LevelInterval.subset_trans (LevelInterval.subset_trans hb.J_sub (hv.atom_I k hk))
+          (hsub n hn _ he)
+      lo_le_tauN := fun n hn => by
+        have hl : IsLabel S.t₀ n := by
+          rw [← (hB n hn).label_eq]
+          exact ((hB n hn).record_valid.isBlockLabel_label _).isLabel
+        have := hl.two_t₀_le_tauN
+        show S.t₀ ≤ tauN n
+        omega }
+  have ha : (⟨D.f, I, I⟩ : Atom 𝕜) ∈ V 𝕜 S := recordAtoms_V_subset ⟨D, hD, rfl, hI⟩
+  have h1 : ‖toDual 𝕜 S D.f y‖ ≤ ‖y‖ :=
+    (ContinuousLinearMap.le_opNorm _ _).trans
+      (mul_le_of_le_one_left (norm_nonneg _) (norm_toDual_le_one (a := ⟨D.f, I, I⟩) ha))
+  have h2 : toDual 𝕜 S D.f y = ∑ n ∈ A, β n * blockTestVal S strong (B n) n y := by
+    show toDual 𝕜 S (∑ n ∈ A, (β n * ((ruleWeight strong (B n).record.root : ℝ) : 𝕜)) •
+      (((qCoef n (B n).r : ℝ) : 𝕜) •
+        ∑ j ∈ (B n).R, (B n).θ j • ((B n).record.entry (B n).blk j).d)) y = _
+    simp only [map_sum, map_smul, sum_apply, smul_apply, smul_eq_mul, blockTestVal]
+    refine Finset.sum_congr rfl fun n _ => ?_
+    push_cast
+    ring
+  rw [← h2]
+  exact h1
+
+/-- The `ℓ_4` bound for fixed block tests (coefficient duality with the record atoms). -/
+theorem sum_norm_blockTestVal_pow_four_le (strong : Bool) (A : Finset ℕ)
+    (B : ℕ → BlockTest 𝕜) (hB : ∀ n ∈ A, (B n).Valid S n)
+    (hstrong : strong = true → ∀ n ∈ A, ∀ n' ∈ A,
+      (B n).record.root = (B n').record.root → (B n).record = (B n').record)
+    (y : Space 𝕜 S) :
+    ∑ n ∈ A, ‖blockTestVal S strong (B n) n y‖ ^ 4 ≤ ‖y‖ ^ 4 := by
+  have h := rpow_sum_le_of_dual_gen S (p := 4) (p' := 4 / 3) (by norm_num) (by norm_num)
+    (by norm_num) fun β hβF hβ => norm_sum_blockTestVal_le S strong A B hB hstrong β hβF hβ y
+  have hs0 : 0 ≤ ∑ n ∈ A, ‖blockTestVal S strong (B n) n y‖ ^ (4 : ℝ) :=
+    Finset.sum_nonneg fun _ _ => Real.rpow_nonneg (norm_nonneg _) _
+  have hpow := pow_le_pow_left₀ (Real.rpow_nonneg hs0 _) h 4
+  rw [← Real.rpow_natCast ((∑ n ∈ A, _) ^ (1 / 4 : ℝ)), ← Real.rpow_mul hs0,
+    show (1 / 4 : ℝ) * ((4 : ℕ) : ℝ) = 1 by norm_num, Real.rpow_one] at hpow
+  have e4 : ∀ x : ℝ, x ^ (4 : ℝ) = x ^ (4 : ℕ) := fun x => by
+    rw [← Real.rpow_natCast]; norm_num
+  simp only [e4] at hpow
+  exact hpow
+
+/-- The same bound for block tests indexed by a finite set with injective labels. -/
+theorem sum_norm_blockTestVal_pow_four_le' {ι : Type*} (strong : Bool) (A : Finset ι)
+    (lab : ι → ℕ) (hlab : Set.InjOn lab A) (B : ι → BlockTest 𝕜)
+    (hB : ∀ i ∈ A, (B i).Valid S (lab i))
+    (hstrong : strong = true → ∀ i ∈ A, ∀ i' ∈ A,
+      (B i).record.root = (B i').record.root → (B i).record = (B i').record)
+    (y : Space 𝕜 S) :
+    ∑ i ∈ A, ‖blockTestVal S strong (B i) (lab i) y‖ ^ 4 ≤ ‖y‖ ^ 4 := by
+  classical
+  by_cases hι : Nonempty ι
+  · let inv : ℕ → ι := Function.invFunOn lab A
+    have hinv : ∀ i ∈ A, inv (lab i) = i := fun i hi => hlab.leftInvOn_invFunOn hi
+    have hinvmem : ∀ n ∈ A.image lab, inv n ∈ A ∧ lab (inv n) = n := by
+      intro n hn
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 hn
+      rw [hinv i hi]
+      exact ⟨hi, rfl⟩
+    have h := sum_norm_blockTestVal_pow_four_le S strong (A.image lab) (fun n => B (inv n))
+      (fun n hn => by have := hB _ (hinvmem n hn).1; rwa [(hinvmem n hn).2] at this)
+      (fun hs n hn n' hn' hr => hstrong hs _ (hinvmem n hn).1 _ (hinvmem n' hn').1 hr) y
+    have e : ∑ i ∈ A, ‖blockTestVal S strong (B (inv (lab i))) (lab i) y‖ ^ 4 =
+        ∑ i ∈ A, ‖blockTestVal S strong (B i) (lab i) y‖ ^ 4 :=
+      Finset.sum_congr rfl fun i hi => by rw [hinv i hi]
+    rw [Finset.sum_image hlab, e] at h
+    exact h
+  · have : A = ∅ := Finset.eq_empty_of_forall_notMem fun i _ => hι ⟨i⟩
+    rw [this, Finset.sum_empty]
+    positivity
+
+/-- Suprema and `ℓ_4` sums: if all finite choices `t_i` (with `Pr i t_i`) satisfy
+`∑_i g_i(t_i)^4 ≤ M`, then `∑_i (sup_t g_i(t))^4 ≤ M` (empty suprema are `0`). -/
+theorem sum_iSup_pow_four_le {ι T : Type*} (A : Finset ι) (Pr : ι → T → Prop)
+    (g : ι → T → ℝ) (hg : ∀ i t, 0 ≤ g i t) {M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ A' ⊆ A, ∀ t : ι → T, (∀ i ∈ A', Pr i (t i)) → ∑ i ∈ A', g i (t i) ^ 4 ≤ M) :
+    ∑ i ∈ A, (⨆ t : {t : T // Pr i t}, g i t.1) ^ 4 ≤ M := by
+  classical
+  set P : ι → ℝ := fun i => ⨆ t : {t : T // Pr i t}, g i t.1 with hP
+  have hP0 : ∀ i, 0 ≤ P i := fun i => Real.iSup_nonneg fun t => hg i t.1
+  have key : ∀ c : ℝ, 0 ≤ c → c < 1 → c ^ 4 * ∑ i ∈ A, P i ^ 4 ≤ M := by
+    intro c hc0 hc1
+    set A' := A.filter fun i => 0 < P i with hA'
+    have hex : ∀ i ∈ A', ∃ t : T, Pr i t ∧ c * P i < g i t := by
+      intro i hi
+      have hPi : 0 < P i := (Finset.mem_filter.1 hi).2
+      by_cases hne : Nonempty {t : T // Pr i t}
+      · have hlt : c * P i < ⨆ t : {t : T // Pr i t}, g i t.1 := by
+          have : c * P i < P i := by nlinarith
+          exact this
+        obtain ⟨t, ht⟩ := exists_lt_of_lt_ciSup hlt
+        exact ⟨t.1, t.2, ht⟩
+      · rw [not_nonempty_iff] at hne
+        have h0 : P i = 0 := Real.iSup_of_isEmpty _
+        exact absurd h0 hPi.ne'
+    have hsum : c ^ 4 * ∑ i ∈ A, P i ^ 4 = ∑ i ∈ A', (c * P i) ^ 4 := by
+      rw [Finset.mul_sum, hA', Finset.sum_filter]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      split_ifs with h
+      · ring
+      · rw [le_antisymm (not_lt.1 h) (hP0 i)]; ring
+    rw [hsum]
+    by_cases hT : Nonempty T
+    · choose! t ht using hex
+      calc ∑ i ∈ A', (c * P i) ^ 4 ≤ ∑ i ∈ A', g i (t i) ^ 4 :=
+            Finset.sum_le_sum fun i hi =>
+              pow_le_pow_left₀ (mul_nonneg hc0 (hP0 i)) (ht i hi).2.le 4
+        _ ≤ M := hM A' (Finset.filter_subset _ _) t fun i hi => (ht i hi).1
+    · have hA'e : A' = ∅ := Finset.eq_empty_of_forall_notMem fun i hi =>
+        hT (let ⟨t, _⟩ := hex i hi; ⟨t⟩)
+      rw [hA'e, Finset.sum_empty]
+      exact hM0
+  have hc : Continuous fun c : ℝ => c ^ 4 * ∑ i ∈ A, P i ^ 4 :=
+    (continuous_pow 4).mul continuous_const
+  have ht := (hc.tendsto 1).mono_left (nhdsWithin_le_nhds (s := Set.Iio 1))
+  simp only [one_pow, one_mul] at ht
+  refine le_of_tendsto ht ?_
+  filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 by norm_num)] with c hc
+  exact key c hc.1.le hc.2
+
 /-- **(low:four)**, first bound: `‖(P_n^A(x))_{n ∈ A}‖_4 ≤ ‖x‖` for every test family
 (coefficient duality). -/
 theorem sum_blockSup_pow_four_le {F : TestFamily 𝕜} (hF : F.Valid S) (y : Space 𝕜 S) :
     ∑ n ∈ F.A, F.blockSup S n y ^ 4 ≤ ‖y‖ ^ 4 := by
-  sorry
+  have hw : ∀ n, 0 ≤ F.weight n := fun n => by
+    unfold TestFamily.weight; split_ifs; exacts [sL_nonneg _, tL_nonneg _]
+  have hM : ∀ A' ⊆ F.A, ∀ B : ℕ → BlockTest 𝕜,
+      (∀ n ∈ A', (B n).Valid S n ∧ (B n).record = F.record n ∧ (B n).blk = F.blk n) →
+      ∑ n ∈ A', (F.weight n * (B n).eval S n y) ^ 4 ≤ ‖y‖ ^ 4 := by
+    intro A' hA' B hB
+    have h := sum_norm_blockTestVal_pow_four_le S F.strong A' B (fun n hn => (hB n hn).1)
+      (fun hs n hn n' hn' hroot => by
+        rw [(hB n hn).2.1, (hB n' hn').2.1] at hroot ⊢
+        exact hF.strong_rule hs n (hA' hn) n' (hA' hn') hroot) y
+    refine (Finset.sum_congr rfl fun n hn => ?_).trans_le h
+    rw [norm_blockTestVal, (hB n hn).2.1]
+    rfl
+  exact sum_iSup_pow_four_le (T := BlockTest 𝕜) F.A
+    (fun n (B : BlockTest 𝕜) => B.Valid S n ∧ B.record = F.record n ∧ B.blk = F.blk n)
+    (fun n (B : BlockTest 𝕜) => F.weight n * B.eval S n y)
+    (fun n B => mul_nonneg (hw n) (mul_nonneg (qCoef_nonneg _ _) (norm_nonneg _)))
+    (by positivity) hM
 
 /-- **(low:four)**, second bound: `‖(P_n^0(x))_n‖_4 ≤ ‖x‖` (data chosen independently at
 finitely many labels, weak rule). -/
 theorem sum_weakSup_pow_four_le (N : Finset ℕ) (y : Space 𝕜 S) :
     ∑ n ∈ N, weakSup S n y ^ 4 ≤ ‖y‖ ^ 4 := by
-  sorry
+  have hM : ∀ A' ⊆ N, ∀ B : ℕ → BlockTest 𝕜, (∀ n ∈ A', (B n).Valid S n) →
+      ∑ n ∈ A', (tL (B n).record.root * (B n).eval S n y) ^ 4 ≤ ‖y‖ ^ 4 := by
+    intro A' _ B hB
+    refine (Finset.sum_congr rfl fun n _ => ?_).trans_le
+      (sum_norm_blockTestVal_pow_four_le S false A' B hB
+        (fun h => absurd h Bool.false_ne_true) y)
+    rw [norm_blockTestVal]
+    rfl
+  exact sum_iSup_pow_four_le (T := BlockTest 𝕜) N (fun n (B : BlockTest 𝕜) => B.Valid S n)
+    (fun n (B : BlockTest 𝕜) => tL B.record.root * B.eval S n y)
+    (fun n B => mul_nonneg (tL_nonneg _) (mul_nonneg (qCoef_nonneg _ _) (norm_nonneg _)))
+    (by positivity) hM
 
 /-- **(low:four)**, third bound: `‖(R_K(x))_K‖_4 ≤ ‖x‖` (independence of finitely many roots
 and injectivity of the code). -/
 theorem sum_rootSup_pow_four_le (N : Finset ℕ) (y : Space 𝕜 S) :
     ∑ K ∈ N, rootSup S K y ^ 4 ≤ ‖y‖ ^ 4 := by
-  sorry
+  classical
+  have hT : ∀ a ∈ V 𝕜 S, ∀ j, a.f j ∈ F₀ 𝕜 S := fun a ha j => (basic_of_mem_V S a ha).mem j
+  have hM : ∀ N' ⊆ N, ∀ ρ : ℕ → Record 𝕜,
+      (∀ K ∈ N', (ρ K).Valid S (V 𝕜 S) ∧ (ρ K).root = K) →
+      ∑ K ∈ N', ((∑ k ∈ Finset.range K, recordBlockSup S (ρ K) k y ^ 4) ^ (1 / 4 : ℝ)) ^ 4 ≤
+        ‖y‖ ^ 4 := by
+    intro N' _ ρ hρ
+    have hg4 : ∀ K,
+        ((∑ k ∈ Finset.range K, recordBlockSup S (ρ K) k y ^ 4) ^ (1 / 4 : ℝ)) ^ 4 =
+          ∑ k ∈ Finset.range K, recordBlockSup S (ρ K) k y ^ 4 := fun K => by
+      rw [show (1 / 4 : ℝ) = ((4 : ℕ) : ℝ)⁻¹ by norm_num]
+      exact Real.rpow_inv_natCast_pow (Finset.sum_nonneg fun k _ => by positivity) (by norm_num)
+    simp only [hg4]
+    have hsig : ∑ K ∈ N', ∑ k ∈ Finset.range K, recordBlockSup S (ρ K) k y ^ 4 =
+        ∑ x ∈ N'.sigma (fun K => Finset.range K), recordBlockSup S (ρ x.1) x.2 y ^ 4 :=
+      (Finset.sum_sigma N' (fun K => Finset.range K)
+        (fun x => recordBlockSup S (ρ x.1) x.2 y ^ 4)).symm
+    rw [hsig]
+    have hM' : ∀ A'' ⊆ N'.sigma (fun K => Finset.range K), ∀ B : (Σ _ : ℕ, ℕ) → BlockTest 𝕜,
+        (∀ x ∈ A'', (B x).Valid S ((ρ x.1).label S x.2) ∧ (B x).record = ρ x.1 ∧
+          (B x).blk = x.2) →
+        ∑ x ∈ A'', (sL (ρ x.1).root * (B x).eval S ((ρ x.1).label S x.2) y) ^ 4 ≤
+          ‖y‖ ^ 4 := by
+      intro A'' hA'' B hB
+      have hmem : ∀ x ∈ A'', x.1 ∈ N' ∧ x.2 < x.1 := fun x hx => by
+        have := hA'' hx
+        rw [Finset.mem_sigma, Finset.mem_range] at this
+        exact this
+      have hroot : ∀ x ∈ A'', (ρ x.1).root = x.1 := fun x hx => (hρ x.1 (hmem x hx).1).2
+      have hinj : Set.InjOn (fun x : (Σ _ : ℕ, ℕ) => (ρ x.1).label S x.2) A'' := by
+        intro x hx x' hx' h
+        simp only at h
+        have h1 : x.1 = x'.1 := by
+          have e1 := (hρ x.1 (hmem x hx).1).1.rootOf_label hT x.2
+          have e2 := (hρ x'.1 (hmem x' hx').1).1.rootOf_label hT x'.2
+          rw [h, e2, hroot x' hx', hroot x hx] at e1
+          exact e1.symm
+        have h2 : x.2 = x'.2 := by
+          have hv := (hρ x.1 (hmem x hx).1).1
+          have hx2 : x.2 ∈ Set.Iio (ρ x.1).root := by
+            rw [hroot x hx]; exact (hmem x hx).2
+          have hx2' : x'.2 ∈ Set.Iio (ρ x.1).root := by
+            rw [hroot x hx, h1]; exact (hmem x' hx').2
+          rw [← h1] at h
+          exact hv.label_strictMonoOn.injOn hx2 hx2' h
+        exact Sigma.ext h1 (heq_of_eq h2)
+      have hstrong : true = true → ∀ x ∈ A'', ∀ x' ∈ A'',
+          (B x).record.root = (B x').record.root → (B x).record = (B x').record := by
+        intro _ x hx x' hx' hr
+        rw [(hB x hx).2.1, (hB x' hx').2.1] at hr ⊢
+        rw [hroot x hx, hroot x' hx'] at hr
+        rw [hr]
+      have h := sum_norm_blockTestVal_pow_four_le' S true A''
+        (fun x => (ρ x.1).label S x.2) hinj B (fun x hx => (hB x hx).1) hstrong y
+      refine (Finset.sum_congr rfl fun x hx => ?_).trans_le h
+      rw [norm_blockTestVal, (hB x hx).2.1]
+      rfl
+    exact sum_iSup_pow_four_le (T := BlockTest 𝕜) (N'.sigma fun K => Finset.range K)
+      (fun x (B : BlockTest 𝕜) => B.Valid S ((ρ x.1).label S x.2) ∧ B.record = ρ x.1 ∧
+        B.blk = x.2)
+      (fun x (B : BlockTest 𝕜) => sL (ρ x.1).root * B.eval S ((ρ x.1).label S x.2) y)
+      (fun x B => mul_nonneg (sL_nonneg _) (mul_nonneg (qCoef_nonneg _ _) (norm_nonneg _)))
+      (by positivity) hM'
+  exact sum_iSup_pow_four_le (T := Record 𝕜) N
+    (fun K (ρ : Record 𝕜) => ρ.Valid S (V 𝕜 S) ∧ ρ.root = K)
+    (fun K (ρ : Record 𝕜) => (∑ k ∈ Finset.range K, recordBlockSup S ρ k y ^ 4) ^ (1 / 4 : ℝ))
+    (fun K ρ => Real.rpow_nonneg (Finset.sum_nonneg fun k _ => by positivity) _)
+    (by positivity) hM
 
 /-- **(low:upper)**: for finite vectors `x_1, …, x_k` in the unit ball with successive support
 intervals, `‖∑_i x_i‖ ≤ 20 k^{3/4}`. -/
