@@ -29,10 +29,10 @@ closed span in `𝓛(X)*`, a copy of `X ⊗̂_π X*`), `HasScalarTrace`, `IsScal
 
 ## Part B: basic functional analysis (`Basic/`)
 
-* [ ] `Basic/Transfer.lean`: reflexivity and scalar-plus-compact along `X ≃L[𝕜] Y`; uniqueness of
+* [x] `Basic/Transfer.lean`: reflexivity and scalar-plus-compact along `X ≃L[𝕜] Y`; uniqueness of
   `T = c I + K` in infinite dimension (the identity is not compact, `FiniteDimensional` from a
   compact closed ball).
-* [ ] `Basic/Weak.lean`: the shared statements on weak convergence (uniqueness, lower
+* [x] `Basic/Weak.lean`: the shared statements on weak convergence (uniqueness, lower
   semicontinuity of the norm, compact operators send weakly convergent sequences to norm
   convergent ones, weak-star = weak on duals of reflexive spaces, subsequence extraction in
   separable reflexive spaces and in duals of separable spaces, separability of the dual, duals of
@@ -112,4 +112,10 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
 ## Log
 
 * 2026-12-12: repository created; statement fixed in `Challenge.lean`; assembly of the main
-  theorem from the three interfaces proved in `NormAttainment/Main.lean`.
+  theorem from the three interfaces proved in `NormAttainment/Main.lean`; `𝕜` and `X` made
+  universe polymorphic; interface `WalshData` for the initial data (C2) fixed. First wave of
+  workers (branches `wt/basic`, `wt/opspace`, `wt/renorm`, `wt/cdefs`, `wt/walsh`).
+* 2026-12-12: Part B merged (`wt/basic`): all of `Basic/Weak.lean` and `Basic/Transfer.lean`
+  proved, with extra helpers `WeakTendsto.comp_tendsto`, `norm_inclusionInDoubleDual`,
+  `WeakTendsto.exists_norm_le`, `exists_dual_forall_mem_eq_zero`,
+  `separableSpace_of_separableSpace_dual`.
