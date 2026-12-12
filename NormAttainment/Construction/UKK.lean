@@ -1,6 +1,7 @@
 module
 
 public import NormAttainment.Construction.Estimates
+public import NormAttainment.Construction.UKKPrimal
 
 /-!
 # Two uniformly Kadec–Klee norms (Section 2.8 of the draft)
@@ -24,8 +25,8 @@ namespace NormAttainment.Construction
 variable {𝕜 : Type*} [RCLike 𝕜] (S : Setup)
 
 /-- **`X` has an equivalent uniformly Kadec–Klee norm** (for weak convergence). -/
-theorem hasEquivUKKNorm_space : HasEquivUKKNorm 𝕜 (Space 𝕜 S) (WeakTendsto 𝕜) := by
-  sorry
+theorem hasEquivUKKNorm_space : HasEquivUKKNorm 𝕜 (Space 𝕜 S) (WeakTendsto 𝕜) :=
+  UKKPrimal.hasEquivUKKNorm (S := S)
 
 /-- **`X*` has an equivalent uniformly Kadec–Klee norm** (for weak-star convergence). -/
 theorem hasEquivUKKNorm_dual :
