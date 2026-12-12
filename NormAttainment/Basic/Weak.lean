@@ -96,18 +96,80 @@ theorem exists_weakStarTendsto_subseq [TopologicalSpace.SeparableSpace E]
     {u : ℕ → StrongDual 𝕜 E} {C : ℝ} (hu : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (f : StrongDual 𝕜 E), StrictMono φ ∧ WeakStarTendsto (u ∘ φ) f ∧
       ‖f‖ ≤ C := by
-  sorry
+  obtain ⟨f, hf, φ, hφ, hlim⟩ := WeakDual.isSeqCompact_closedBall 𝕜 E (0 : StrongDual 𝕜 E) C
+    (x := fun n => StrongDual.toWeakDual (u n)) fun n => by simpa using hu n
+  refine ⟨φ, WeakDual.toStrongDual f, hφ, fun x => ?_, by simpa using hf⟩
+  exact WeakDual.tendsto_iff_forall_eval_tendsto.1 hlim x
+
+/-- **Hahn–Banach** for a closed subspace: a point outside a closed subspace is separated from
+it by a continuous linear functional vanishing on the subspace. -/
+theorem exists_dual_forall_mem_eq_zero {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    {S : Submodule 𝕜 F} (hS : IsClosed (S : Set F)) {z : F} (hz : z ∉ S) :
+    ∃ f : StrongDual 𝕜 F, (∀ y ∈ S, f y = 0) ∧ f z ≠ 0 := by
+  have : IsClosed (S : Set F) := hS
+  have hz' : S.mkQ z ≠ 0 := by simpa [Submodule.Quotient.mk_eq_zero] using hz
+  obtain ⟨g, hg⟩ := SeparatingDual.exists_ne_zero (R := 𝕜) hz'
+  refine ⟨g.comp S.mkQL, fun y hy => ?_, hg⟩
+  simp [(Submodule.Quotient.mk_eq_zero S).2 hy]
+
+/-- A normed space with separable dual is separable. -/
+theorem separableSpace_of_separableSpace_dual {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace 𝕜 F] [TopologicalSpace.SeparableSpace (StrongDual 𝕜 F)] :
+    TopologicalSpace.SeparableSpace F := by
+  obtain ⟨φ, hφ⟩ := TopologicalSpace.exists_dense_seq (StrongDual 𝕜 F)
+  -- `y n` almost norms `φ n`.
+  have hy : ∀ n, ∃ y : F, ‖y‖ ≤ 1 ∧ ‖φ n‖ / 2 ≤ ‖φ n y‖ := by
+    intro n
+    rcases eq_or_ne (φ n) 0 with h0 | h0
+    · exact ⟨0, by simp, by simp [h0]⟩
+    · obtain ⟨y, hy1, hy2⟩ := (φ n).exists_lt_apply_of_lt_opNorm
+        (half_lt_self (norm_pos_iff.2 h0))
+      exact ⟨y, hy1.le, hy2.le⟩
+  choose y hy1 hy2 using hy
+  let S := (Submodule.span 𝕜 (Set.range y)).topologicalClosure
+  -- The closed span of the `y n` is the whole space.
+  have hS : ∀ z, z ∈ S := by
+    intro z
+    by_contra hz
+    obtain ⟨g, hgS, hgz⟩ :=
+      exists_dual_forall_mem_eq_zero (Submodule.isClosed_topologicalClosure _) hz
+    have hg : 0 < ‖g‖ := norm_pos_iff.2 fun h => hgz (by simp [h])
+    obtain ⟨n, hn⟩ := hφ.exists_dist_lt g (by positivity : 0 < ‖g‖ / 4)
+    rw [dist_eq_norm] at hn
+    have hgy : g (y n) = 0 :=
+      hgS _ (Submodule.le_topologicalClosure _ (Submodule.subset_span ⟨n, rfl⟩))
+    have h1 : ‖φ n (y n)‖ ≤ ‖g‖ / 4 := by
+      calc ‖φ n (y n)‖ = ‖(g - φ n) (y n)‖ := by simp [hgy]
+        _ ≤ ‖g - φ n‖ * ‖y n‖ := (g - φ n).le_opNorm _
+        _ ≤ ‖g‖ / 4 * 1 := by gcongr; exact hy1 n
+        _ = ‖g‖ / 4 := by ring
+    have h2 : ‖g‖ - ‖φ n‖ ≤ ‖g - φ n‖ := norm_sub_norm_le g (φ n)
+    linarith [hy2 n]
+  have hsep : TopologicalSpace.IsSeparable (S : Set F) := by
+    rw [Submodule.topologicalClosure_coe]
+    exact (TopologicalSpace.IsSeparable.span (R := 𝕜)
+      (Set.countable_range y).isSeparable).closure
+  rw [← TopologicalSpace.isSeparable_univ_iff]
+  convert hsep
+  exact (Set.eq_univ_of_forall hS).symm
 
 /-- The dual of a separable reflexive space is separable. -/
 theorem separableSpace_dual_of_isReflexive [TopologicalSpace.SeparableSpace E]
     (hE : IsReflexive 𝕜 E) : TopologicalSpace.SeparableSpace (StrongDual 𝕜 E) := by
-  sorry
+  have : TopologicalSpace.SeparableSpace (StrongDual 𝕜 (StrongDual 𝕜 E)) :=
+    hE.denseRange.separableSpace (NormedSpace.inclusionInDoubleDual 𝕜 E).continuous
+  exact separableSpace_of_separableSpace_dual (𝕜 := 𝕜)
 
 /-- In a separable reflexive space, bounded sequences have weakly convergent subsequences. -/
 theorem exists_weakTendsto_subseq [TopologicalSpace.SeparableSpace E] (hE : IsReflexive 𝕜 E)
     {u : ℕ → E} {C : ℝ} (hu : ∀ n, ‖u n‖ ≤ C) :
     ∃ (φ : ℕ → ℕ) (x : E), StrictMono φ ∧ WeakTendsto 𝕜 (u ∘ φ) x ∧ ‖x‖ ≤ C := by
-  sorry
+  have := separableSpace_dual_of_isReflexive hE
+  obtain ⟨φ, Φ, hφ, hlim, hΦ⟩ := exists_weakStarTendsto_subseq (E := StrongDual 𝕜 E)
+    (u := fun n => NormedSpace.inclusionInDoubleDual 𝕜 E (u n)) (C := C)
+    fun n => by rw [norm_inclusionInDoubleDual]; exact hu n
+  obtain ⟨x, rfl⟩ := hE Φ
+  exact ⟨φ, x, hφ, fun f => hlim f, by rwa [norm_inclusionInDoubleDual] at hΦ⟩
 
 /-- The dual of a reflexive space is reflexive. -/
 theorem IsReflexive.dual (hE : IsReflexive 𝕜 E) : IsReflexive 𝕜 (StrongDual 𝕜 E) := by
