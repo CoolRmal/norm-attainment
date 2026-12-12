@@ -86,9 +86,6 @@ lemma had_mul_self (r s : Row t) : had r s * had r s = 1 := by
 lemma had_eq_one_or (r s : Row t) : had r s = 1 ∨ had r s = -1 :=
   mul_self_eq_one_iff.mp (had_mul_self r s)
 
-lemma abs_had (r s : Row t) : |had r s| = 1 := by
-  rcases had_eq_one_or r s with h | h <;> rw [h] <;> norm_num
-
 /-- Orthogonality of the columns of the Hadamard matrix. -/
 lemma sum_had_mul_had (s s' : Row t) :
     ∑ r, had r s * had r s' = if s = s' then 8 * 4 ^ t else 0 := by

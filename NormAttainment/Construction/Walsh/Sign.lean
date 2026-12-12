@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Data.ZMod.Defs
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Basic.Real.Basic
@@ -41,9 +40,6 @@ lemma sgn_eq_one_or (a : ZMod 2) : sgn a = 1 ∨ sgn a = -1 := by
   unfold sgn; split_ifs <;> simp
 
 lemma sgn_mul_self (a : ZMod 2) : sgn a * sgn a = 1 := by
-  rcases sgn_eq_one_or a with h | h <;> rw [h] <;> norm_num
-
-lemma abs_sgn (a : ZMod 2) : |sgn a| = 1 := by
   rcases sgn_eq_one_or a with h | h <;> rw [h] <;> norm_num
 
 lemma univ_zmod_two : (Finset.univ : Finset (ZMod 2)) = {0, 1} := by decide
@@ -104,10 +100,6 @@ lemma sum_chi_mul_chi (x x' : Fin n → ZMod 2) :
     ∑ b, chi b x * chi b x' = if x = x' then 2 ^ n else 0 := by
   simp only [← chi_add_right]
   simp only [chi_comm _ (x + x'), sum_chi, add_eq_zero_iff_eq]
-
-/-- Rows of the Hadamard matrix multiply like the characters. -/
-lemma chi_mul_chi (b b' x : Fin n → ZMod 2) : chi b x * chi b' x = chi (b + b') x :=
-  (chi_add_left b b' x).symm
 
 end Walsh
 
