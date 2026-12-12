@@ -1,6 +1,6 @@
 module
 
-public import NormAttainment.Construction.SignedSums
+public import NormAttainment.Construction.RecordTests
 
 /-!
 # Selection, one block, and the signed sums (Sections 2.4 and 2.5 of the draft)
