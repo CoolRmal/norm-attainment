@@ -720,13 +720,306 @@ theorem norm_sum_successive_le {k : ℕ} (x : Fin k → ℕ →₀ 𝕜) (hx : �
     ‖ι 𝕜 S (∑ i, x i)‖ ≤ 20 * (k : ℝ) ^ (3 / 4 : ℝ) := by
   sorry
 
+/-! ### Pruning (Section 2.7) -/
+
+/-- The functional of an entry over `V` has modulus at most `‖x‖` on `x`. -/
+theorem Entry.Valid.norm_pair_d_le_norm_ι {e : Entry 𝕜} (he : e.Valid S (V 𝕜 S))
+    (x : ℕ →₀ 𝕜) : ‖pair e.d x‖ ≤ ‖ι 𝕜 S x‖ := by
+  rw [Entry.pair_d, Fin.sum_univ_two]
+  have hk : ∀ k, ‖e.coef k * pair (e.atom k).f x‖ ≤ ‖e.coef k‖ * ‖ι 𝕜 S x‖ := fun k => by
+    by_cases hk : e.coef k = 0
+    · simp [hk]
+    · rw [norm_mul]
+      exact mul_le_mul_of_nonneg_left (norm_pair_le_norm_ι (he.atom_mem k hk) x) (norm_nonneg _)
+  calc _ ≤ ‖e.coef 0 * pair (e.atom 0).f x‖ + ‖e.coef 1 * pair (e.atom 1).f x‖ :=
+        norm_add_le _ _
+    _ ≤ ‖e.coef 0‖ * ‖ι 𝕜 S x‖ + ‖e.coef 1‖ * ‖ι 𝕜 S x‖ := add_le_add (hk 0) (hk 1)
+    _ = (‖e.coef 0‖ + ‖e.coef 1‖) * ‖ι 𝕜 S x‖ := by ring
+    _ ≤ 1 * ‖ι 𝕜 S x‖ := mul_le_mul_of_nonneg_right he.coef_norm (norm_nonneg _)
+    _ = ‖ι 𝕜 S x‖ := one_mul _
+
+/-- A functional supported in the coordinates of levels at most `l + 2` vanishes on vectors
+supported after level `l + 2`. -/
+theorem pair_eq_zero_of_lev_le {f y : ℕ →₀ 𝕜} {l : ℕ}
+    (hf : ∀ j ∈ f.support, lev S.t₀ j ≤ l + 2) (hy : ∀ j ∈ y.support, l + 2 < lev S.t₀ j) :
+    pair f y = 0 :=
+  pair_eq_zero_of_disjoint f y (Finset.disjoint_left.2 fun j hjf hjy => by
+    have := hf j hjf; have := hy j hjy; omega)
+
+/-- An atom supported in the coordinates of an interval ending by `l + 2` vanishes on vectors
+supported after level `l + 2`. -/
+theorem pair_eq_zero_of_hi_le {f y : ℕ →₀ 𝕜} {l : ℕ} {J : LevelInterval}
+    (hf : f.support ⊆ J.coords S.t₀) (hJ : J.hi ≤ l + 2)
+    (hy : ∀ j ∈ y.support, l + 2 < lev S.t₀ j) : pair f y = 0 :=
+  pair_eq_zero_of_lev_le S (fun j hj => by
+    have := (LevelInterval.mem_def.1 (LevelInterval.mem_coords.1 (hf hj))).2; omega) hy
+
+/-- **Pruning a record atom**: deleting the retained entries whose interval starts at or before
+`l` costs at most `2 · 10^{-9} ‖y‖` on `y` supported after level `l + 2` (entries ending by `l`
+vanish on `y`, at most one crossing entry per label, and `∑_n s_{K(n)} / D_n ≤ 2 · 10^{-9}`). -/
+theorem exists_prune_record {D : RecordAtomData 𝕜} (hD : D.Valid S (V 𝕜 S))
+    {I J : LevelInterval} (hIJ : D.Admissible S I J) {y : ℕ →₀ 𝕜} {l : ℕ}
+    (hy : ∀ j ∈ y.support, l + 2 < lev S.t₀ j) (hl : l < I.hi) :
+    ∃ a ∈ V 𝕜 S, l < a.J.lo ∧ ‖pair D.f y‖ - 2 / 10 ^ 9 * ‖ι 𝕜 S y‖ ≤ ‖pair a.f y‖ := by
+  classical
+  let D' : RecordAtomData 𝕜 :=
+    { D with R := fun n => (D.R n).filter fun j => l < (D.entry n j).I.lo }
+  have hD' : D'.Valid S (V 𝕜 S) :=
+    { record_valid := hD.record_valid
+      blk_lt := hD.blk_lt
+      label_eq := hD.label_eq
+      strong_rule := hD.strong_rule
+      r_pos := hD.r_pos
+      r_le := hD.r_le
+      R_sub := fun n hn => (Finset.filter_subset _ _).trans (hD.R_sub n hn)
+      card_R := fun n hn => (Finset.card_filter_le _ _).trans (hD.card_R n hn)
+      θ_sign := fun n hn j hj => hD.θ_sign n hn j (Finset.mem_filter.1 hj).1
+      α_mem := hD.α_mem
+      α_norm := hD.α_norm }
+  let J' : LevelInterval := ⟨max (l + 1) I.lo, I.hi, max_le (by omega) I.lo_le_hi⟩
+  have hJ' : D'.Admissible S I J' :=
+    { J_sub := ⟨le_max_right _ _, le_rfl⟩
+      t₀_le := hIJ.t₀_le
+      entry_sub := fun n hn j hj => hIJ.entry_sub n hn j (Finset.mem_filter.1 hj).1
+      footprint_sub := fun n hn j hj k hk => by
+        show ((D.entry n j).atom k).J ⊆ J'
+        obtain ⟨hjR, hjl⟩ := Finset.mem_filter.1 hj
+        have hv := hD.entry_valid_of_mem hn hjR
+        have hb := basic_of_mem_V S _ (hv.atom_mem k hk)
+        have h1 := hIJ.footprint_sub n hn j hjR k hk
+        have h2 := hb.J_sub
+        have h3 := hv.atom_I k hk
+        have h4 := hIJ.J_sub
+        rw [LevelInterval.subset_def] at h1 h2 h3 h4 ⊢
+        refine ⟨max_le ?_ ?_, ?_⟩
+        · show l + 1 ≤ _
+          have : l < (D.entry n j).I.lo := hjl
+          omega
+        · omega
+        · show _ ≤ I.hi
+          omega
+      lo_le_tauN := hIJ.lo_le_tauN }
+  refine ⟨⟨D'.f, I, J'⟩, recordAtoms_V_subset ⟨D', hD', rfl, hJ'⟩,
+    lt_of_lt_of_le (Nat.lt_succ_self l) (le_max_left _ _), ?_⟩
+  -- the deleted entries
+  have hdiff : pair D.f y - pair D'.f y = ∑ n ∈ D.A, D.α n * (D.weight n : 𝕜) *
+      (((qCoef n (D.r n) : ℝ) : 𝕜) * ∑ j ∈ (D.R n).filter (fun j => ¬ l < (D.entry n j).I.lo),
+        D.θ n j * pair (D.entry n j).d y) := by
+    rw [D.pair_f, D'.pair_f, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun n _ => ?_
+    rw [D.pair_Q, D'.pair_Q]
+    show _ - D.α n * (D.weight n : 𝕜) * (((qCoef n (D.r n) : ℝ) : 𝕜) *
+      ∑ j ∈ (D.R n).filter (fun j => l < (D.entry n j).I.lo),
+        D.θ n j * pair (D.entry n j).d y) = _
+    rw [← Finset.sum_filter_add_sum_filter_not (D.R n) (fun j => l < (D.entry n j).I.lo)]
+    ring
+  -- at most one deleted entry per label is nonzero on `y`
+  have hblock : ∀ n ∈ D.A, ‖∑ j ∈ (D.R n).filter (fun j => ¬ l < (D.entry n j).I.lo),
+      D.θ n j * pair (D.entry n j).d y‖ ≤ ‖ι 𝕜 S y‖ := by
+    intro n hn
+    set s' := (D.R n).filter (fun j => ¬ l < (D.entry n j).I.lo)
+    have hterm : ∀ j ∈ s', ‖D.θ n j * pair (D.entry n j).d y‖ ≤
+        if (D.entry n j).I.Meets (LevelInterval.single (l + 1)) then ‖ι 𝕜 S y‖ else 0 := by
+      intro j hj
+      obtain ⟨hjR, _⟩ := Finset.mem_filter.1 hj
+      have hv := hD.entry_valid_of_mem hn hjR
+      split_ifs with hm
+      · rw [norm_mul, hD.norm_θ hn hjR, one_mul]; exact hv.norm_pair_d_le_norm_ι S y
+      · have hhi : (D.entry n j).I.hi ≤ l := by
+          simp only [LevelInterval.Meets, LevelInterval.single] at hm
+          omega
+        have hsupp : (D.entry n j).d.support ⊆ (D.entry n j).I.coords S.t₀ := by
+          intro i hi
+          by_contra hcon
+          exact Finsupp.mem_support_iff.1 hi
+            (hv.d_apply_eq_zero (fun b hb _ hj => (basic_of_mem_V S b hb).support_I hj) hcon)
+        rw [pair_eq_zero_of_hi_le S hsupp (by omega) hy, mul_zero, norm_zero]
+    have hcard := LevelInterval.card_filter_meets_le (s := s') (I := fun j => (D.entry n j).I)
+      (fun j _ j' hj' hjj' => hD.precedes hn hjj'
+        (Finset.mem_range.1 (hD.R_sub n hn (Finset.mem_filter.1 hj').1)))
+      (LevelInterval.single (l + 1))
+    have hcard1 : (s'.filter fun j => (D.entry n j).I.Meets (LevelInterval.single (l + 1))).card
+        ≤ 1 := by
+      simpa [LevelInterval.single] using hcard
+    calc _ ≤ ∑ j ∈ s', ‖D.θ n j * pair (D.entry n j).d y‖ := norm_sum_le _ _
+      _ ≤ ∑ j ∈ s', if (D.entry n j).I.Meets (LevelInterval.single (l + 1)) then
+            ‖ι 𝕜 S y‖ else 0 := Finset.sum_le_sum hterm
+      _ = (s'.filter fun j => (D.entry n j).I.Meets (LevelInterval.single (l + 1))).card *
+            ‖ι 𝕜 S y‖ := by
+          rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul]
+      _ ≤ 1 * ‖ι 𝕜 S y‖ :=
+          mul_le_mul_of_nonneg_right (by exact_mod_cast hcard1) (norm_nonneg _)
+      _ = ‖ι 𝕜 S y‖ := one_mul _
+  have hlabels : ∀ n ∈ D.A, IsLabel S.t₀ n := fun n hn => (hD.isBlockLabel hn).isLabel
+  have hroots : ∀ n ∈ D.A, IsLabel S.t₀ (D.record n).root ∧ (D.record n).root < n :=
+    fun n hn => ⟨(hD.isRoot hn).isLabel, hD.root_lt hn⟩
+  have hloss : ‖pair D.f y - pair D'.f y‖ ≤ 2 / 10 ^ 9 * ‖ι 𝕜 S y‖ := by
+    rw [hdiff]
+    calc _ ≤ ∑ n ∈ D.A, ‖D.α n * (D.weight n : 𝕜) * (((qCoef n (D.r n) : ℝ) : 𝕜) *
+          ∑ j ∈ (D.R n).filter (fun j => ¬ l < (D.entry n j).I.lo),
+            D.θ n j * pair (D.entry n j).d y)‖ := norm_sum_le _ _
+      _ ≤ ∑ n ∈ D.A, sL (D.record n).root / DN n * ‖ι 𝕜 S y‖ := by
+          refine Finset.sum_le_sum fun n hn => ?_
+          rw [norm_mul, norm_mul, norm_mul, RCLike.norm_ofReal, RCLike.norm_ofReal,
+            abs_of_nonneg (D.weight_nonneg n), abs_of_nonneg (qCoef_nonneg _ _)]
+          have h1 := hD.norm_α_le_one hn
+          have h2 := D.weight_le_sL n
+          have h3 := qCoef_le_inv_DN (hD.r_pos n hn) (hlabels n hn).pN_nonneg
+          have h4 := hblock n hn
+          calc _ ≤ 1 * sL (D.record n).root * ((DN n)⁻¹ * ‖ι 𝕜 S y‖) :=
+                mul_le_mul (mul_le_mul h1 h2 (D.weight_nonneg n) zero_le_one)
+                  (mul_le_mul h3 h4 (norm_nonneg _) (inv_nonneg.2 (DN_pos n).le))
+                  (mul_nonneg (qCoef_nonneg _ _) (norm_nonneg _))
+                  (by rw [one_mul]; exact sL_nonneg _)
+            _ = sL (D.record n).root / DN n * ‖ι 𝕜 S y‖ := by ring
+      _ = (∑ n ∈ D.A, sL (D.record n).root / DN n) * ‖ι 𝕜 S y‖ := by rw [Finset.sum_mul]
+      _ ≤ 2 / 10 ^ 9 * ‖ι 𝕜 S y‖ :=
+          mul_le_mul_of_nonneg_right
+            (sum_sL_div_DN_le D.A (fun n => (D.record n).root) hlabels hroots) (norm_nonneg _)
+  have := norm_sub_norm_le (pair D.f y) (pair D'.f y)
+  show _ ≤ ‖pair D'.f y‖
+  linarith
+
+/-- **Pruning a group atom**: deleting the children whose footprint starts at or before `l`
+costs at most `c_* ‖y‖` on `y` supported after level `l + 2` (children with footprint ending by
+`l` vanish on `y`, and at most one footprint crosses). -/
+theorem exists_prune_group {G : GroupAtomData 𝕜} (hG : G.Valid S (V 𝕜 S))
+    {I J : LevelInterval} (hIJ : G.Admissible S I J) {y : ℕ →₀ 𝕜} {l : ℕ}
+    (hy : ∀ j ∈ y.support, l + 2 < lev S.t₀ j) (hl : l < I.hi) :
+    ∃ a ∈ V 𝕜 S, l < a.J.lo ∧ ‖pair G.f y‖ - cStar * ‖ι 𝕜 S y‖ ≤ ‖pair a.f y‖ := by
+  classical
+  let G' : GroupAtomData 𝕜 := { G with s := G.s.filter fun i => l < (G.ch i).J.lo }
+  have hG' : G'.Valid S (V 𝕜 S) :=
+    { ch_mem := fun i hi => hG.ch_mem i (Finset.mem_filter.1 hi).1
+      α_mem := fun i hi => hG.α_mem i (Finset.mem_filter.1 hi).1
+      α_ne := fun i hi => hG.α_ne i (Finset.mem_filter.1 hi).1
+      α_norm := le_trans (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+        fun _ _ _ => Real.rpow_nonneg (norm_nonneg _) _) hG.α_norm
+      successive := fun i hi i' hi' h =>
+        hG.successive i (Finset.mem_filter.1 hi).1 i' (Finset.mem_filter.1 hi').1 h }
+  let J' : LevelInterval := ⟨max (l + 1) I.lo, I.hi, max_le (by omega) I.lo_le_hi⟩
+  have hJ' : G'.Admissible S I J' :=
+    { J_sub := ⟨le_max_right _ _, le_rfl⟩
+      t₀_le := hIJ.t₀_le
+      footprint_sub := fun i hi => by
+        show (G.ch i).J ⊆ J'
+        obtain ⟨his, hil⟩ := Finset.mem_filter.1 hi
+        have h1 := hIJ.footprint_sub i his
+        have h4 := hIJ.J_sub
+        rw [LevelInterval.subset_def] at h1 h4 ⊢
+        refine ⟨max_le ?_ ?_, ?_⟩
+        · show l + 1 ≤ _
+          have : l < (G.ch i).J.lo := hil
+          omega
+        · omega
+        · show _ ≤ I.hi
+          omega
+      left := fun i hi => hIJ.left i (Finset.mem_filter.1 hi).1 }
+  refine ⟨⟨G'.f, I, J'⟩, groupAtoms_V_subset ⟨G', hG', rfl, hJ'⟩,
+    lt_of_lt_of_le (Nat.lt_succ_self l) (le_max_left _ _), ?_⟩
+  set s' := G.s.filter (fun i => ¬ l < (G.ch i).J.lo)
+  have hdiff : pair G.f y - pair G'.f y =
+      ((cStar : ℝ) : 𝕜) * ∑ i ∈ s', G.α i * pair (G.ch i).f y := by
+    rw [G.pair_f, G'.pair_f]
+    show _ - ((cStar : ℝ) : 𝕜) * ∑ i ∈ G.s.filter (fun i => l < (G.ch i).J.lo),
+      G.α i * pair (G.ch i).f y = _
+    rw [← Finset.sum_filter_add_sum_filter_not G.s (fun i => l < (G.ch i).J.lo)]
+    ring
+  have hterm : ∀ i ∈ s', ‖G.α i * pair (G.ch i).f y‖ ≤
+      if (G.ch i).J.Meets (LevelInterval.single (l + 1)) then ‖ι 𝕜 S y‖ else 0 := by
+    intro i hi
+    obtain ⟨his, _⟩ := Finset.mem_filter.1 hi
+    have hb := basic_of_mem_V S _ (hG.ch_mem i his)
+    split_ifs with hm
+    · rw [norm_mul]
+      exact (mul_le_mul (hG.norm_α_le_one his) (norm_pair_le_norm_ι (hG.ch_mem i his) y)
+        (norm_nonneg _) zero_le_one).trans_eq (one_mul _)
+    · have hhi : (G.ch i).J.hi ≤ l := by
+        simp only [LevelInterval.Meets, LevelInterval.single] at hm
+        omega
+      rw [pair_eq_zero_of_hi_le S hb.support_subset (by omega) hy, mul_zero, norm_zero]
+  have hcard := LevelInterval.card_filter_meets_le (s := s') (I := fun i => (G.ch i).J)
+    (fun i hi i' hi' hii' =>
+      hG.successive i (Finset.mem_filter.1 hi).1 i' (Finset.mem_filter.1 hi').1 hii')
+    (LevelInterval.single (l + 1))
+  have hcard1 : (s'.filter fun i => (G.ch i).J.Meets (LevelInterval.single (l + 1))).card ≤ 1 := by
+    simpa [LevelInterval.single] using hcard
+  have hsum : ‖∑ i ∈ s', G.α i * pair (G.ch i).f y‖ ≤ ‖ι 𝕜 S y‖ :=
+    calc _ ≤ ∑ i ∈ s', ‖G.α i * pair (G.ch i).f y‖ := norm_sum_le _ _
+      _ ≤ ∑ i ∈ s', if (G.ch i).J.Meets (LevelInterval.single (l + 1)) then
+            ‖ι 𝕜 S y‖ else 0 := Finset.sum_le_sum hterm
+      _ = (s'.filter fun i => (G.ch i).J.Meets (LevelInterval.single (l + 1))).card *
+            ‖ι 𝕜 S y‖ := by
+          rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul]
+      _ ≤ 1 * ‖ι 𝕜 S y‖ :=
+          mul_le_mul_of_nonneg_right (by exact_mod_cast hcard1) (norm_nonneg _)
+      _ = ‖ι 𝕜 S y‖ := one_mul _
+  have hloss : ‖pair G.f y - pair G'.f y‖ ≤ cStar * ‖ι 𝕜 S y‖ := by
+    rw [hdiff, norm_mul, RCLike.norm_ofReal, abs_of_pos cStar_pos]
+    exact mul_le_mul_of_nonneg_left hsum cStar_pos.le
+  have := norm_sub_norm_le (pair G.f y) (pair G'.f y)
+  show _ ≤ ‖pair G'.f y‖
+  linarith
+
 /-- **Pruning (Section 2.7)**: if the finite vector `y` is supported after level `l + 2`, some
-atom with footprint after `l` evaluates on `y` with modulus at least `‖y‖ / 2` (delete the
-retained entries, respectively children, starting at or before `l`; the loss is at most
-`C_0 ‖y‖`, respectively `c_* ‖y‖`). -/
+atom with footprint after `l` evaluates on `y` with modulus at least `‖y‖ / 2` (take an atom
+with `|v(y)| > 0.9 ‖y‖` and delete the retained entries, respectively children, starting at or
+before `l`; the loss is at most `C_0 ‖y‖`, respectively `c_* ‖y‖`). -/
 theorem exists_atom_footprint_after {y : ℕ →₀ 𝕜} {l : ℕ}
     (hy : ∀ j ∈ y.support, l + 2 < lev S.t₀ j) :
     ∃ a ∈ V 𝕜 S, l < a.J.lo ∧ ‖ι 𝕜 S y‖ / 2 ≤ ‖pair a.f y‖ := by
-  sorry
+  classical
+  rcases (norm_nonneg (ι 𝕜 S y)).eq_or_lt with h0 | hpos
+  · refine ⟨⟨0, LevelInterval.single (max (l + 1) S.t₀), LevelInterval.single (max (l + 1) S.t₀)⟩,
+      zero_atom_mem_V (LevelInterval.subset_refl _) (le_max_right _ _),
+      lt_of_lt_of_le (Nat.lt_succ_self l) (le_max_left _ _), ?_⟩
+    rw [← h0, zero_div]
+    exact norm_nonneg _
+  -- an atom on which `y` nearly attains its norm
+  have : Nonempty ↥(V 𝕜 S) := ⟨⟨_, coordAtom_mem_V 0⟩⟩
+  have hlt : 9 / 10 * ‖ι 𝕜 S y‖ < ⨆ v : ↥(V 𝕜 S), ‖pair v.1.f y‖ := by
+    rw [← norm_ι]; linarith
+  obtain ⟨⟨a, ha⟩, hav⟩ := exists_lt_of_lt_ciSup hlt
+  -- atoms nonzero on `y` have an assigned interval ending after `l`
+  have hI : ∀ b ∈ V 𝕜 S, 9 / 10 * ‖ι 𝕜 S y‖ < ‖pair b.f y‖ → l < b.I.hi := by
+    intro b hb hbv
+    by_contra hcon
+    push Not at hcon
+    rw [pair_eq_zero_of_hi_le S (basic_of_mem_V S b hb).support_subset_I (by omega) hy,
+      norm_zero] at hbv
+    linarith
+  have key : ∀ b ∈ V 𝕜 S, 9 / 10 * ‖ι 𝕜 S y‖ < ‖pair b.f y‖ →
+      ∃ a' ∈ V 𝕜 S, l < a'.J.lo ∧ ‖ι 𝕜 S y‖ / 2 ≤ ‖pair a'.f y‖ := by
+    refine V_induction ?_ ?_ ?_
+    · intro b hb hbv
+      have hne : pair b.f y ≠ 0 := fun h => by rw [h, norm_zero] at hbv; linarith
+      obtain ⟨j, hjf, hjy⟩ : ∃ j, j ∈ b.f.support ∧ j ∈ y.support := by
+        by_contra hcon
+        push Not at hcon
+        exact hne (pair_eq_zero_of_disjoint _ _ (Finset.disjoint_left.2 hcon))
+      have hlev := LevelInterval.mem_def.1
+        (LevelInterval.mem_coords.1 ((basic_of_initial S hb).support_subset hjf))
+      have hjy' := hy j hjy
+      have hJ : b.J.hi ≤ b.J.lo + 1 := by
+        rcases hb with ((⟨j0, rfl⟩ | ⟨t, i, _, rfl⟩) | ⟨hf0, _, _⟩)
+        · exact Nat.le_succ _
+        · exact le_rfl
+        · rw [hf0] at hjf; simp at hjf
+      exact ⟨b, initialAtoms_subset_V hb, by omega, by linarith⟩
+    · rintro T hT _ b ⟨D, hD, hf, hIJ⟩ hbv
+      have hDV : D.Valid S (V 𝕜 S) := hD.mono S hT
+      have hb : b ∈ V 𝕜 S := recordAtoms_V_subset ⟨D, hDV, hf, hIJ⟩
+      obtain ⟨a', ha', hlo, hval⟩ := exists_prune_record S hDV hIJ hy (hI b hb hbv)
+      rw [← hf] at hval
+      exact ⟨a', ha', hlo, by nlinarith⟩
+    · rintro T hT _ b ⟨G, hG, hf, hIJ⟩ hbv
+      have hGV : G.Valid S (V 𝕜 S) := hG.mono S hT
+      have hb : b ∈ V 𝕜 S := groupAtoms_V_subset ⟨G, hGV, hf, hIJ⟩
+      obtain ⟨a', ha', hlo, hval⟩ := exists_prune_group S hGV hIJ hy (hI b hb hbv)
+      rw [← hf] at hval
+      have hc : cStar = 1 / 10 := rfl
+      rw [hc] at hval
+      exact ⟨a', ha', hlo, by nlinarith⟩
+  exact key a ha hav
 
 end NormAttainment.Construction
