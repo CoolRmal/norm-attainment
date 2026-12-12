@@ -5,7 +5,8 @@ public import NormAttainment.Construction.Estimates
 /-!
 # The escape decomposition: informal proof and basic tools
 
-This file and `EscapeRem`, `EscapeGroup`, `EscapeRecord`, `Escape` prove the second part of
+This file and `EscapeRem`, `EscapeStep`, `EscapeGroup`, `EscapeRecord`, `EscapeRecordStep` and
+`Escape` prove the second part of
 Lemma (low:escape) of the draft (`exists_escape_decomposition` in `Reflexive.lean`): every
 sequence of atoms has a subsequence `u_i` such that for every `η > 0`,
 `‖u_i - y - ∑_k a_k w_k(i)‖ ≤ η` eventually, for some `y ∈ Y` (the norm-closed span of the atoms
@@ -37,7 +38,8 @@ contributes `c_* · c_*⁻¹ (c_* + C₀)^k ‖y‖`. In the record part of `g_p
 random selection of one constituent per entry in the draft.) In particular
 `‖g‖ ≤ c_*⁻¹ (c_* + C₀)^k`, which tends to `0`.
 
-**One step** (`exists_step`, files `EscapeGroup`, `EscapeRecord`, `Escape`): for every sequence of
+**One step** (`exists_step`; files `EscapeStep`, `EscapeGroup`, `EscapeRecord`,
+`EscapeRecordStep`, `Escape`): for every sequence of
 atoms `u` and `ε > 0` there are a subsequence, `y ∈ Y`, an escaping combination `E`, finitely
 many sequences of atoms `u_l` (`l ∈ L`) and `u_c` (`c ∈ C`) with fixed coefficients
 (`∑ |α_l|^{q'} ≤ 1`, `∑ |γ_c| ≤ C₀`), footprints in the footprint of `u_i`, the `u_l(i)` with
@@ -74,10 +76,11 @@ atoms of one type (`mem_initial_or_record_or_group`).
   if absent), with `|c_t(i)| ≤ 1`. A subsequence has convergent coefficients and, for each `t`,
   the sequence `a_t` escapes, or converges in norm to an element of `Y` (bounded intervals:
   finite dimension), or has `min I` bounded and `max I → ∞` (*unresolved*: these are the `u_c`).
-  The entry intervals of a block are successive and contain the assigned intervals of their
-  constituents, so eventually all unresolved constituents of one block lie in one entry
-  (`LevelInterval.card_filter_meets_le`), whence `∑_{unresolved} |c_t(i)| ≤ ∑_n s_{K(n)}/D_n ≤ C₀`,
-  and the same holds for the limits of the coefficients.
+  Eventually the assigned intervals of all unresolved constituents contain one level `B`; the
+  entry intervals of a block are successive and contain the assigned intervals of their
+  constituents, so in each block at most one entry contributes, whence
+  `∑_{unresolved} |c_t(i)| ≤ ∑_n s_{K(n)}/D_n ≤ C₀` (`sum_norm_rCoef_le_of_meets`), and the same
+  holds for the limits of the coefficients.
 
 **Iteration** (`exists_approx`): by induction on `k`, for every `u` and `ε > 0` there are a
 subsequence, `y ∈ Y`, `E` and `R_i` with `Rem k R_i J(u_i)` and `‖u_i - y - E_i - R_i‖ ≤ ε`
