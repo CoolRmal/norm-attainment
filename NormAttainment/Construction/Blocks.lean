@@ -1,6 +1,6 @@
 module
 
-public import NormAttainment.Construction.RecordTests
+public import NormAttainment.Construction.Induction
 
 /-!
 # Selection, one block, and the signed sums (Sections 2.4 and 2.5 of the draft)
@@ -81,7 +81,53 @@ theorem norm_pair_signedSum_le (P : ℕ → ℕ) (hP : ∀ m, tauN m + S.t₀ + 
         DN ρ.root ^ (1 / 25 : ℝ) * (100 * bL ρ.root * sL ρ.root) * signedDensity S ρ H ∧
       (tauN ρ.root < a.I.lo ∨ ((Finset.range ρ.root).filter fun k => (H k).Nonempty).card ≤ 1 →
         ‖pair a.f (signedSum S ρ H θ)‖ ≤ 100 * bL ρ.root * sL ρ.root * signedDensity S ρ H) := by
-  sorry
+  classical
+  have hpr : Primal S P ρ θ :=
+    { valid := hρ
+      cutP := hP
+      norm_x := hx
+      sel := hsel
+      cut := hcut
+      norm_θ := fun k j => by rcases hθ k j with h | h <;> simp [h] }
+  -- the primal entries used by the signed sum
+  set s : Finset (ℕ × ℕ) := (Finset.range ρ.root).biUnion fun k => (H k).image (Prod.mk k)
+    with hsdef
+  have hmem : ∀ p, p ∈ s ↔ p.1 ∈ Finset.range ρ.root ∧ p.2 ∈ H p.1 := by
+    intro p
+    simp only [hsdef, Finset.mem_biUnion, Finset.mem_image]
+    constructor
+    · rintro ⟨k, hk, j, hj, rfl⟩
+      exact ⟨hk, hj⟩
+    · rintro ⟨hk, hj⟩
+      exact ⟨p.1, hk, p.2, hj, rfl⟩
+  have hs : InRecord S ρ s := fun p hp => by
+    obtain ⟨hk, hj⟩ := (hmem p).1 hp
+    exact ⟨Finset.mem_range.1 hk, Finset.mem_range.1 (hH p.1 hj)⟩
+  have heval : pair a.f (signedSum S ρ H θ) = evalOn S ρ θ a.f s := by
+    unfold evalOn signedSum
+    rw [Finset.sum_finset_product s (Finset.range ρ.root) H hmem, pair_sum_right]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [pair_smul_right, pair_sum_right, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [pair_smul_right, sgnCoef, mul_assoc]
+  have hdens : signedDensity S ρ H = dens S ρ s := by
+    unfold signedDensity dens mass
+    rw [Finset.sum_finset_product s (Finset.range ρ.root) H hmem]
+    congr 1
+    refine Finset.sum_congr rfl fun k _ => ?_
+    symm
+    dsimp only
+    rw [Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv]
+  have hsingle : ((Finset.range ρ.root).filter fun k => (H k).Nonempty).card ≤ 1 →
+      SingleBlock s := by
+    intro h p hp p' hp'
+    obtain ⟨hk, hj⟩ := (hmem p).1 hp
+    obtain ⟨hk', hj'⟩ := (hmem p').1 hp'
+    exact Finset.card_le_one.1 h p.1 (Finset.mem_filter.2 ⟨hk, p.2, hj⟩) p'.1
+      (Finset.mem_filter.2 ⟨hk', p'.2, hj'⟩)
+  have hI := hpr.indBound ha s hs
+  rw [heval, hdens]
+  exact ⟨hI.1, fun hcase => hI.2 (hcase.imp id hsingle)⟩
 
 /-- `B_0 R ≤ 1` for the signed sums of (low:ind): `R ≤ L^{1/q}` (each `h_m ≤ m`), and
 `B_0 L^{1/q} ≤ 100 L^{-921/10000} ≤ 1` since `D_L ≤ L^{1/100}` and `L ≥ D_L ≥ 10^{100}`. -/
