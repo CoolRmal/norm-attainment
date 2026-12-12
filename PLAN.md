@@ -129,3 +129,9 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
   counting bound and union bounds as planned; the column signs of `p (t + 1)` give `cross`.
   Helpers live in `NormAttainment.Walsh` (short names `P`, `Q`, `Row`, `chi`, `sgn`, `T₀`: do not
   open that namespace elsewhere).
+* 2026-12-12: Part A merged (`wt/opspace`): `isReflexive_opSpace` proved through
+  `projTensor_eq_top` (every functional on `𝓛(X)` lies in the closed span of the `ev x f`), via
+  `OperatorSpace/Tensor`, `WeakBall` (the compact space `Omega`), `Riesz` (step 3, positive
+  extension and Riesz–Markov–Kakutani, imaginary part from `-iK`), `Approx` (step 4, countable
+  Borel partitions) and `Reflexive`. `Basic/RieszC.lean`: functionals on `C(K, ℝ)` as differences
+  of finite measures, and `weakTendsto_zero_of_tendsto_pointwise`. Standard axioms only.
