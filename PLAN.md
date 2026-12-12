@@ -80,11 +80,10 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
 * [x] R4 `Renorming/Bad.lean`: the bad sets (renorm:class)–(renorm:bad); a norm outside the
   closures of all bad sets for `b = 1/j`, `a₀ = 1/k`, with `N*` uniformly Kadec–Klee, makes every
   operator attain its norm (with R1 for `|λ| = ‖T‖`).
-* [~] R5 `Renorming/Perturb/*.lean`: every bad set is nowhere dense (local test, the drop
+* [x] R5 `Renorming/Perturb/*.lean`: every bad set is nowhere dense (local test, the drop
   (renorm:drop), regions and cells, the finite families via Mazur's lemma, the new unit ball,
   the gain (renorm:gain), and the exclusion of large evaluations). This is the heart of
-  Section 3. Proved: LocalTest, Drop, Scheme, Gain, Param, Families, Statement (from the
-  leaves). Open: the 9 leaves of `Exclude.lean` (`wt/exclude`).
+  Section 3. All leaves proved; `exists_renorming_attaining` uses only the standard axioms.
 * [x] R6 `Renorming/Main.lean`: Baire category and the renormed type.
 
 ## Part C: the space of Section 2 (`Construction/`)
@@ -221,3 +220,8 @@ approximation property). Blueprint and decomposition: to be written on `wt/nucle
   (over `ℂ` via an equivalent renorming of the complexification, which is isomorphic to complex
   `ℓ₁` on the copy), and the real-only Theorem 3 is removed; the failure of the approximation
   property over `ℂ` must be derived from the real case.
+* 2026-12-12: merged `wt/exclude`: the 9 exclusion leaves (cases (a), (b), (b'), (c), the
+  selection and the old large evaluations), with the hidden fact `b > 0` derived from the local
+  test (`Standing.b_pos`). Section 3 is complete: `exists_near_not_isBad` and
+  `exists_renorming_attaining` use only `propext`, `Classical.choice`, `Quot.sound`. Theorem 1
+  now depends on `sorryAx` only through (low:ind) in `Construction/Blocks.lean` (`wt/blocks`).
