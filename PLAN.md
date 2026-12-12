@@ -122,11 +122,22 @@ estimates on the sign cube, §4 a simultaneous extension of two arrays (Proposit
 norming pair `(X, Y)` by iteration (Schur property), §6 extracting a single scalar
 (Proposition `scalar`), §7 nuclearity and complexification (`X_ℂ` with
 `‖x + i y‖ = sup_θ ‖x cos θ + y sin θ‖`), §8 three checks (free copies of `ℓ₁`, failure of the
-approximation property). Blueprint and decomposition: to be written on `wt/nuclear`.
+approximation property). Blueprint: `blueprint/Nuclear.md` (verdict, deviations in §0).
 
-* [ ] N0 general facts: nuclear ⇒ approximable ⇒ compact; identity not compact; AP ⇒ zero
-  trace of nuclear representations of `0`; transfer along complexification.
-* [ ] N1–N7 following the blueprint.
+* [x] N0 general facts (`General.lean`): finite rank and approximable ⇒ compact, nuclear ⇒
+  approximable, Grothendieck's trace lemma under AP, bad projections ⇒ infinite dimension;
+  `Free.lean`: bad projections and the isometric `ℓ₁` from the free summands. The assembly
+  `Main.lean` and `Real.lean` are proved from the leaves.
+* [ ] N1 Proposition `sim` (`Simultaneous.lean`, `wt/n-sim`): to be decomposed further (§2–§4).
+* [ ] N2 one round (`Round.lean`, `wt/n-round`); N3 the limit of rounds (`Iteration.lean`,
+  `wt/n-iter`); N4 (target), (rep), `g(X)` and Lemma `schur` (`Limit.lean`, `Schur.lean`,
+  `wt/n-limit`).
+* [ ] N5 Lemma `distance` and Proposition `scalar` (`Distance.lean`, `Scalar.lean`,
+  `wt/n-scalar`).
+* [ ] N6 (repdual), Lemma `mixed`, Pietsch factorization and nuclearity (`Mixed.lean`,
+  `Pietsch.lean`, `Nuclearity.lean`, `wt/n-nuc`).
+* [ ] N7 complexification in `ℓ∞(ℕ; 𝕜)` and the inf-convolution renorming (`Complexify.lean`,
+  `Renorm.lean`, `wt/n-cx`).
 
 ## Log
 
@@ -225,3 +236,11 @@ approximation property). Blueprint and decomposition: to be written on `wt/nucle
   test (`Standing.b_pos`). Section 3 is complete: `exists_near_not_isBad` and
   `exists_renorming_attaining` use only `propext`, `Classical.choice`, `Quot.sound`. Theorem 1
   now depends on `sorryAx` only through (low:ind) in `Construction/Blocks.lean` (`wt/blocks`).
+* 2026-12-12: merged `wt/blocks` ((low:one), (low:ind)): **Theorem 1 is proved** with the
+  standard axioms only; the local preliminary Comparator accepts it with the Lean, NanoDa and
+  con-ron kernels (`comparator-theorem1.json`); the sandboxed run is the manual workflow with
+  `comparator_config = comparator-theorem1.json`.
+* 2026-12-12: merged `wt/nuclear` (blueprint N and skeleton): the draft checked with its
+  constants; Lemma `mixed` holds only in series/weak form (enough for both uses); Lemma `split`
+  (random orthogonal splitting) is the crux. 26 leaves, 7 proved; 19 open, assigned to
+  `wt/n-sim`, `wt/n-round`, `wt/n-iter`, `wt/n-limit`, `wt/n-scalar`, `wt/n-nuc`, `wt/n-cx`.
