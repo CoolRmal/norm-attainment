@@ -1,7 +1,6 @@
 module
 
-public import NormAttainment.Nuclear.Nuc.Cube
-public import NormAttainment.Nuclear.Nuc.Euclid
+public import NormAttainment.Nuclear.Nuc.MixedStep
 
 /-!
 # Lemma `mixed` and Lemma `repdual`
@@ -28,6 +27,20 @@ Hahn–Banach (`exists_extension_of_le_sublinear`) extends `Λ` from the range o
 `g ≤ N`, hence `|g| ≤ N`. Put `p(ε)(x) = 2ⁿ g(δ_ε x)` (`δ_ε x` is `x` at `ε` and `0` elsewhere);
 then `‖p ε‖ ≤ G₀ ‖U‖` and `𝔼 εᵢ p(ε)(x) = g(Φ(xeᵢ)) = (U eᵢ)(x)`. If `G < 0` this forces `p = 0`,
 hence `U = 0`, and the bound `‖p ε‖ ≤ G ‖U‖` holds as well.
+
+## Proof of `exists_mixed`
+
+Put `K = L₁ L₂ ≥ 1` and `t = 1/(2√K) ∈ (0, 1]`, so that `t² K = 1/4`. One step
+(`mixed_step`, `Nuc/MixedStep.lean`) takes a state `(m, U, V)`, represents `U, V` by (rep) with
+`‖p‖∞ ≤ L₁ ‖U‖`, `‖q‖∞ ≤ L₂ ‖V‖`, couples the cubes with correlation `t`, and returns elementary
+terms of cost `≤ K ‖U‖ ‖V‖ / t` together with a residual state `(m', U', V')` with
+`‖U'‖ ≤ t L₁ ‖U‖`, `‖V'‖ ≤ t L₂ ‖V‖` and, for all `f, h`,
+`∑ᵢ f(U eᵢ) h(V eᵢ) = ∑ f(z) h(w) + ∑ⱼ f(U' eⱼ) h(V' eⱼ)`. Iterating from `(n, U, V)` gives
+states with `‖Uₖ‖ ‖Vₖ‖ ≤ 4⁻ᵏ ‖U‖ ‖V‖`, so the costs sum to at most
+`(4/3) K ‖U‖ ‖V‖ / t = (8/3) K^{3/2} ‖U‖ ‖V‖`. The terms of all steps form a summable family on
+`ℕ × ℕ`, flattened by `Nat.pairEquiv`. Tested with `f, h`, the family is absolutely summable;
+its row sums telescope (`∑_{k<N} = T₀ - T_N` with `Tₖ` the tested tensor of the `k`-th state),
+and `|T_N| ≤ ‖f‖ ‖h‖ 4⁻ᴺ ‖U‖ ‖V‖ → 0` by Cauchy–Schwarz (`abs_sum_pairing_le`).
 -/
 
 @[expose] public section
@@ -180,6 +193,102 @@ theorem exists_mixed {Z W : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
       ∑' j, ‖z j‖ * ‖w j‖ ≤ 4 * (L₁ * L₂) * Real.sqrt (L₁ * L₂) * ‖U‖ * ‖V‖ ∧
       ∀ (f : StrongDual ℝ Z) (h : StrongDual ℝ W),
         HasSum (fun j => f (z j) * h (w j)) (∑ i, f (U (uvec i)) * h (V (uvec i))) := by
-  sorry
+  set K : ℝ := L₁ * L₂ with hK
+  have hK1 : 1 ≤ K := one_le_mul_of_one_le_of_one_le h1 h2
+  have hsK : 1 ≤ √K := Real.one_le_sqrt.2 hK1
+  set t : ℝ := (2 * √K)⁻¹ with ht
+  have ht0 : 0 < t := by positivity
+  have ht1 : t ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
+  have htK : t * L₁ * (t * L₂) = 1 / 4 := by
+    have : t * L₁ * (t * L₂) = t ^ 2 * K := by rw [hK]; ring
+    rw [this, ht, inv_pow, mul_pow, Real.sq_sqrt (by linarith)]
+    field_simp
+    norm_num
+  have hKt : K / t = 2 * K * √K := by rw [ht]; field_simp
+  choose nx zz ww hsum hcost hnU hnV hid using
+    fun s : MState Z W => mixed_step hZ hW ht0 ht1 s
+  let st : ℕ → MState Z W := fun k => nx^[k] ⟨n, U, V⟩
+  have hst : ∀ k, st (k + 1) = nx (st k) := fun k => Function.iterate_succ_apply' nx k _
+  have hprod : ∀ k, ‖(st k).2.1‖ * ‖(st k).2.2‖ ≤ (1 / 4) ^ k * (‖U‖ * ‖V‖) := by
+    intro k
+    induction k with
+    | zero => simp only [pow_zero, one_mul]; exact le_rfl
+    | succ k ih =>
+      rw [hst]
+      calc ‖(nx (st k)).2.1‖ * ‖(nx (st k)).2.2‖
+          ≤ (t * (L₁ * ‖(st k).2.1‖)) * (t * (L₂ * ‖(st k).2.2‖)) :=
+            mul_le_mul (hnU _) (hnV _) (norm_nonneg _) (by positivity)
+        _ = (t * L₁ * (t * L₂)) * (‖(st k).2.1‖ * ‖(st k).2.2‖) := by ring
+        _ ≤ 1 / 4 * ((1 / 4) ^ k * (‖U‖ * ‖V‖)) := by rw [htK]; gcongr
+        _ = (1 / 4) ^ (k + 1) * (‖U‖ * ‖V‖) := by ring
+  have hcostk : ∀ k, ∑' j, ‖zz (st k) j‖ * ‖ww (st k) j‖ ≤
+      K / t * (‖U‖ * ‖V‖) * (1 / 4) ^ k := by
+    intro k
+    calc ∑' j, ‖zz (st k) j‖ * ‖ww (st k) j‖
+        ≤ L₁ * ‖(st k).2.1‖ * (L₂ * ‖(st k).2.2‖) / t := hcost _
+      _ = K / t * (‖(st k).2.1‖ * ‖(st k).2.2‖) := by rw [hK]; ring
+      _ ≤ K / t * ((1 / 4) ^ k * (‖U‖ * ‖V‖)) :=
+          mul_le_mul_of_nonneg_left (hprod k) (by positivity)
+      _ = K / t * (‖U‖ * ‖V‖) * (1 / 4) ^ k := by ring
+  have hgeo : Summable (fun k : ℕ => K / t * (‖U‖ * ‖V‖) * (1 / 4 : ℝ) ^ k) :=
+    (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _
+  -- the double family of costs
+  let F : ℕ × ℕ → ℝ := fun p => ‖zz (st p.1) p.2‖ * ‖ww (st p.1) p.2‖
+  have hF0 : 0 ≤ F := fun p => by positivity
+  have hFrow : Summable (fun k => ∑' j, F (k, j)) :=
+    Summable.of_nonneg_of_le (fun k => tsum_nonneg fun j => hF0 (k, j)) hcostk hgeo
+  have hFs : Summable F := (summable_prod_of_nonneg hF0).2 ⟨fun k => hsum (st k), hFrow⟩
+  have hFt : ∑' p, F p ≤ 4 * K * √K * ‖U‖ * ‖V‖ := by
+    rw [hFs.tsum_prod]
+    calc ∑' k, ∑' j, F (k, j) ≤ ∑' k : ℕ, K / t * (‖U‖ * ‖V‖) * (1 / 4 : ℝ) ^ k :=
+          hFrow.tsum_le_tsum hcostk hgeo
+      _ = K / t * (‖U‖ * ‖V‖) * (4 / 3) := by
+          rw [tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
+          norm_num
+      _ ≤ 4 * K * √K * ‖U‖ * ‖V‖ := by
+          rw [hKt]
+          have : 0 ≤ K * √K * (‖U‖ * ‖V‖) := by positivity
+          nlinarith
+  -- flatten along `ℕ ≃ ℕ × ℕ`
+  let e : ℕ ≃ ℕ × ℕ := Nat.pairEquiv.symm
+  refine ⟨fun N => zz (st (e N).1) (e N).2, fun N => ww (st (e N).1) (e N).2, ?_, ?_, ?_⟩
+  · exact (e.summable_iff (f := F)).2 hFs
+  · exact (e.tsum_eq F).trans_le hFt
+  · intro f h
+    let g : ℕ × ℕ → ℝ := fun p => f (zz (st p.1) p.2) * h (ww (st p.1) p.2)
+    have hg : Summable g := by
+      refine Summable.of_norm_bounded (hFs.mul_left (‖f‖ * ‖h‖)) fun p => ?_
+      simp only [g, F, norm_mul]
+      calc ‖f (zz (st p.1) p.2)‖ * ‖h (ww (st p.1) p.2)‖
+          ≤ (‖f‖ * ‖zz (st p.1) p.2‖) * (‖h‖ * ‖ww (st p.1) p.2‖) :=
+            mul_le_mul (f.le_opNorm _) (h.le_opNorm _) (norm_nonneg _) (by positivity)
+        _ = ‖f‖ * ‖h‖ * (‖zz (st p.1) p.2‖ * ‖ww (st p.1) p.2‖) := by ring
+    have hrow : ∀ k, HasSum (fun j => g (k, j)) ((st k).pair f h - (st (k + 1)).pair f h) := by
+      intro k
+      rw [hst]
+      exact hid (st k) f h
+    have hG := hg.hasSum.prod_fiberwise hrow
+    have hpair0 : Tendsto (fun N => (st N).pair f h) atTop (𝓝 0) := by
+      have h0 : Tendsto (fun N : ℕ => (1 / 4 : ℝ) ^ N * (‖f‖ * ‖h‖ * (‖U‖ * ‖V‖))) atTop
+          (𝓝 0) := by
+        simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 4)
+          (by norm_num)).mul_const (‖f‖ * ‖h‖ * (‖U‖ * ‖V‖))
+      refine squeeze_zero_norm (fun N => ?_) h0
+      rw [Real.norm_eq_abs]
+      calc |(st N).pair f h| ≤ ‖f‖ * ‖h‖ * (‖(st N).2.1‖ * ‖(st N).2.2‖) :=
+            abs_MState_pair_le _ f h
+        _ ≤ ‖f‖ * ‖h‖ * ((1 / 4) ^ N * (‖U‖ * ‖V‖)) :=
+            mul_le_mul_of_nonneg_left (hprod N) (by positivity)
+        _ = (1 / 4) ^ N * (‖f‖ * ‖h‖ * (‖U‖ * ‖V‖)) := by ring
+    have hlim : Tendsto (fun N => ∑ k ∈ range N, ((st k).pair f h - (st (k + 1)).pair f h))
+        atTop (𝓝 ((st 0).pair f h)) := by
+      simp_rw [sum_range_sub']
+      simpa using (tendsto_const_nhds (x := (st 0).pair f h)).sub hpair0
+    have heq : ∑' p, g p = (st 0).pair f h := tendsto_nhds_unique hG.tendsto_sum_nat hlim
+    have h0 : (st 0).pair f h = ∑ i, f (U (uvec i)) * h (V (uvec i)) := rfl
+    have hgs : HasSum g (∑ i, f (U (uvec i)) * h (V (uvec i))) := by
+      rw [← h0, ← heq]
+      exact hg.hasSum
+    exact (e.hasSum_iff (f := g)).2 hgs
 
 end NormAttainment.Nuclear
