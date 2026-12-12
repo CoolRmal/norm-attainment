@@ -88,26 +88,26 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
 
 ## Part C: the space of Section 2 (`Construction/`)
 
-* [ ] C1 parameters: labels, `ε_n, p_n, D_n, τ_n, d_n`, root and block label sets with
+* [x] C1 parameters: labels, `ε_n, p_n, D_n, τ_n, d_n`, root and block label sets with
   (low:grow), `b_L, s_L, t_L`, the countable subfield `F₀`.
 * [x] C2 initial data (`Construction/Walsh*.lean`): levels `J_t` of size `4^t`; Sylvester
   Hadamard matrices, a column permutation with small row correlations on both column sets
   (counting with the central binomial coefficient and a Rademacher tail bound), column signs for
   the cross-level correlations; the vectors `u_{ti}`, functionals `v_{ti}`, `|v(u)| ≤ 1` on the
   initial data and the identity (low:walsh).
-* [ ] C3 atoms: the record operation (codes on formal prefixes, defined before atoms), the
+* [x] C3 atoms: the record operation (codes on formal prefixes, defined before atoms), the
   additional operation (low:group) with (low:left), assigned intervals and footprints, deletions.
-* [ ] C4 the norm `‖x‖ = sup_{v ∈ V} |v x|` on finitely supported vectors and the completion `X`;
+* [x] C4 the norm `‖x‖ = sup_{v ∈ V} |v x|` on finitely supported vectors and the completion `X`;
   initial families in the unit balls, coordinate projections bounded, separability, infinite
   dimension.
-* [ ] C5 basic estimates: (low:q), (low:C), (low:full), (low:four).
-* [ ] C6 Lemma `low:escape` and reflexivity of `X`.
-* [ ] C7 the selection (low:select) and Lemma `low:one`.
-* [ ] C8 the signed sums (low:ind).
-* [ ] C9 operators: (low:legal), the scalar `λ`, (low:escapeop), `T - λ I` compact.
-* [ ] C10 the tensor `z = lim z_t`.
-* [ ] C11 the upper estimate (low:upper) and the two uniformly Kadec–Klee norms.
-* [ ] C12 `Construction/Main.lean`: assembly.
+* [~] C5 basic estimates: (low:q), (low:C), (low:full), (low:four).
+* [~] C6 Lemma `low:escape` and reflexivity of `X`.
+* [~] C7 the selection (low:select) and Lemma `low:one`.
+* [~] C8 the signed sums (low:ind).
+* [~] C9 operators: (low:legal), the scalar `λ`, (low:escapeop), `T - λ I` compact.
+* [x] C10 the tensor `z = lim z_t`.
+* [~] C11 the upper estimate (low:upper) and the two uniformly Kadec–Klee norms.
+* [x] C12 `Construction/Main.lean`: assembly.
 
 ## Log
 
@@ -148,3 +148,17 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
   (gauge of `closedAbsConvexHull 𝕜 S`), its unit ball, bipolar and dual-norm formulas, distance
   bounds, and the draft's perturbed norm `N.perturb V U` with unit ball the closed absolutely
   convex hull of `(B ∩ V°) ∪ U`.
+* 2026-12-12: Section 2 audit (independent agent, `scratch/audit-section2.md`, not committed):
+  correct, only presentation gaps (iteration invariant of low:escape is a convex combination of
+  lists; "one entry per record"; implicit size conditions such as `L > 10^22`).
+* 2026-12-12: Part C foundation merged (`wt/cdefs`): parameters and labels, levels, records with
+  injective prefix codes, atoms (`V`, `V_induction`), the space `X` (closure in `ℓ_∞(V)`), the
+  tensor `z` (`hasScalarTrace_space`), (low:q), (low:full), the three `ℓ_4` bounds of
+  (low:four), the pruning lemma of Section 2.7, `weakTendsto_atomEval_of_escaping`. Eleven
+  `sorry`s remain in `Construction/` (select, one block, signed sums, escape decomposition,
+  reflexivity, legal entries, escapeop, scalar plus compact, upper estimate, two UKK norms).
+  Reflexivity goes through the new criterion `isReflexive_of_norming_of_weakSeqCompact`
+  (`Basic/ReflexiveCriterion.lean`, measures instead of Eberlein–Šmulian/Krein–Šmulian).
+  Workers: `wt/reflcrit` (criterion), `wt/blocks` (select, one block, low:ind), `wt/escape`
+  (escape decomposition, reflexivity), `wt/operators` (legal, escapeop, scalar plus compact),
+  `wt/perturb` (R5).
