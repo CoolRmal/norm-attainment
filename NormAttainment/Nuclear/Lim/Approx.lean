@@ -56,8 +56,8 @@ linear map `T` into a finite-dimensional space arbitrarily close to `z`. -/
 theorem exists_mem_map_eq_norm_sub_lt {Z₀ : Submodule ℝ Z} (hd : Dense (Z₀ : Set Z))
     (T : Z →L[ℝ] V) (z : Z) {ε : ℝ} (hε : 0 < ε) :
     ∃ z' ∈ Z₀, T z' = T z ∧ ‖z' - z‖ < ε := by
-  set f : Z₀ →L[ℝ] V := T.comp Z₀.subtypeL with hf
-  set K := LinearMap.range (f : Z₀ →ₗ[ℝ] V) with hK
+  set f : Z₀ →L[ℝ] V := T.comp Z₀.subtypeL
+  set K := LinearMap.range (f : Z₀ →ₗ[ℝ] V)
   have hTz : T z ∈ K := map_mem_range_comp_subtypeL hd T z
   obtain ⟨g, hg⟩ := f.rangeRestrict.exists_rightInverse_of_surjective (by simp)
   have hfg : ∀ k : K, T (g k : Z) = k := fun k => by
@@ -68,7 +68,7 @@ theorem exists_mem_map_eq_norm_sub_lt {Z₀ : Submodule ℝ Z} (hd : Dense (Z₀
   have hCpos : 0 < C := by positivity
   obtain ⟨z'', hz''Z, hz''⟩ := hd.exists_dist_lt z (div_pos hε hCpos)
   have hz''K : T z'' ∈ K := ⟨⟨z'', hz''Z⟩, rfl⟩
-  set d : K := ⟨T z'' - T z, K.sub_mem hz''K hTz⟩ with hd'
+  set d : K := ⟨T z'' - T z, K.sub_mem hz''K hTz⟩
   refine ⟨z'' - g d, Z₀.sub_mem hz''Z (g d).2, ?_, ?_⟩
   · rw [map_sub, hfg]
     simp [d]
@@ -160,14 +160,14 @@ theorem exists_approx_pair {b : X →L[ℝ] Y →L[ℝ] ℝ} {E : ℕ → Submod
       (∀ i j, b (U' (uvec i)) (V' (uvec j)) = 0) ∧ ‖U' - U‖ ≤ δ ∧ ‖V' - V‖ ≤ δ := by
   have hδ' : 0 < δ / (n + 1) := by positivity
   -- Step 1: move the columns of `V` into `⋃ F m`, keeping them in the annihilator of `ran U`.
-  set T : Y →L[ℝ] (Fin n → ℝ) := ContinuousLinearMap.pi fun i => b (U (uvec i)) with hT
+  set T : Y →L[ℝ] (Fin n → ℝ) := ContinuousLinearMap.pi fun i => b (U (uvec i))
   choose v hvF hvT hvn using fun j =>
     exists_mem_map_eq_norm_sub_lt (dense_iSup hF hdF) T (V (uvec j)) hδ'
   have hv0 : ∀ i j, b (U (uvec i)) (v j) = 0 := fun i j => by
     have := congrFun (hvT j) i
     simpa [T, hUV] using this
   -- Step 2: move the columns of `U` into `⋃ E m`, keeping them in the annihilator of the `v j`.
-  set T' : X →L[ℝ] (Fin n → ℝ) := ContinuousLinearMap.pi fun j => b.flip (v j) with hT'
+  set T' : X →L[ℝ] (Fin n → ℝ) := ContinuousLinearMap.pi fun j => b.flip (v j)
   choose u huE huT hun using fun i =>
     exists_mem_map_eq_norm_sub_lt (dense_iSup hE hdE) T' (U (uvec i)) hδ'
   have hu0 : ∀ i j, b (u i) (v j) = 0 := fun i j => by

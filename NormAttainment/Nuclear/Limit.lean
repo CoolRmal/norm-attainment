@@ -353,7 +353,7 @@ theorem IsConstruction.hasG_of_stages (hC : IsConstruction b E F J G M L η) : H
         _ ≤ G * ‖A‖ * (radNorm x + n * δ) + ‖A‖ * (n * δ) := by gcongr; linarith
         _ = G * ‖A‖ * radNorm x + (G * ‖A‖ + ‖A‖) * (n * δ) := by ring
     refine le_of_forall_pos_le_add fun ε hε => ?_
-    set C := (G * ‖A‖ + ‖A‖) * n with hCdef
+    set C := (G * ‖A‖ + ‖A‖) * n
     have hC0 : 0 ≤ C := by positivity
     have hk := key (ε / (C + 1)) (by positivity)
     have h5 : (G * ‖A‖ + ‖A‖) * (n * (ε / (C + 1))) = C * (ε / (C + 1)) := by ring

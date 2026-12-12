@@ -61,7 +61,7 @@ theorem eventually_lt_infDist (F : Submodule ℝ X) [FiniteDimensional ℝ F] {w
     (Metric.infDist_lt_iff hne).1 (by linarith [not_lt.1 (hφd j)])
   choose e heF hed using hex
   have hed' : ∀ j, ‖w (φ j) - e j‖ < 5 / 12 := fun j => by rw [← dist_eq_norm]; exact hed j
-  set K : Set X := (Subtype.val : F → X) '' Metric.closedBall (0 : F) 2 with hKdef
+  set K : Set X := (Subtype.val : F → X) '' Metric.closedBall (0 : F) 2
   have hK : IsCompact K := (isCompact_closedBall (0 : F) 2).image continuous_subtypeVal
   have heK : ∀ j, e j ∈ K := fun j => by
     refine ⟨⟨e j, heF j⟩, ?_, rfl⟩
@@ -103,7 +103,7 @@ theorem exists_dual_of_compatible {S : ℕ → Submodule ℝ X} (hS : Monotone S
     {f : ℕ → StrongDual ℝ X} (hbd : ∀ k, ∀ x ∈ S k, |f k x| ≤ ‖x‖)
     (hcompat : ∀ j k, j ≤ k → ∀ x ∈ S j, f k x = f j x) :
     ∃ g : StrongDual ℝ X, ‖g‖ ≤ 1 ∧ ∀ k, ∀ x ∈ S k, g x = f k x := by
-  set T : Submodule ℝ X := ⨆ k, S k with hT
+  set T : Submodule ℝ X := ⨆ k, S k
   have hmemT : ∀ {x : X}, x ∈ T ↔ ∃ k, x ∈ S k := fun {x} =>
     Submodule.mem_iSup_of_directed S hS.directed_le
   have hmem : ∀ x : T, ∃ k, (x : X) ∈ S k := fun x => hmemT.1 x.2

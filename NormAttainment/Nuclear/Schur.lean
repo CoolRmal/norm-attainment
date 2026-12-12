@@ -49,7 +49,7 @@ theorem not_weaklyNull_of_slack {E : ℕ → Submodule ℝ X} (hmono : Monotone 
     (hw1 : ∀ n, ‖w n‖ = 1)
     (hw : ∀ f : StrongDual ℝ X, Tendsto (fun n => f (w n)) atTop (𝓝 0)) : False := by
   have hθ : 0 < 1 - η := by linarith
-  set δ : ℝ := min (1 / 12) ((1 - η) / 8) with hδdef
+  set δ : ℝ := min (1 / 12) ((1 - η) / 8)
   have hδ : 0 < δ := lt_min (by norm_num) (by positivity)
   have hδ1 : δ ≤ 1 / 12 := min_le_left _ _
   have hδ2 : δ ≤ (1 - η) / 8 := min_le_right _ _
