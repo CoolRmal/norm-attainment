@@ -20,9 +20,11 @@ noncomputable section
 
 namespace NormAttainment
 
+universe u
+
 /-- **Theorem 2.1 of the draft and the two uniformly Kadec–Klee norms of Section 2.8.** -/
-theorem exists_concrete_space (𝕜 : Type*) [RCLike 𝕜] :
-    ∃ (X : Type) (_ : NormedAddCommGroup X) (_ : NormedSpace 𝕜 X),
+theorem exists_concrete_space (𝕜 : Type u) [RCLike 𝕜] :
+    ∃ (X : Type u) (_ : NormedAddCommGroup X) (_ : NormedSpace 𝕜 X),
       CompleteSpace X ∧ TopologicalSpace.SeparableSpace X ∧ ¬ FiniteDimensional 𝕜 X ∧
       IsReflexive 𝕜 X ∧ IsScalarPlusCompact 𝕜 X ∧ HasScalarTrace 𝕜 X ∧
       HasEquivUKKNorm 𝕜 X (WeakTendsto 𝕜) ∧

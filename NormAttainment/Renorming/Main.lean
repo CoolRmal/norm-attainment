@@ -21,15 +21,17 @@ noncomputable section
 
 namespace NormAttainment
 
+universe u
+
 variable {𝕜 : Type*} [RCLike 𝕜]
 
 /-- **Theorem 3.1 of the draft (one norm).** -/
-theorem exists_renorming_attaining {X : Type} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
+theorem exists_renorming_attaining {X : Type u} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
     [CompleteSpace X] [TopologicalSpace.SeparableSpace X] (hinf : ¬ FiniteDimensional 𝕜 X)
     (hX : IsReflexive 𝕜 X) (hT : IsScalarPlusCompact 𝕜 X) (hz : HasScalarTrace 𝕜 X)
     (h₁ : HasEquivUKKNorm 𝕜 X (WeakTendsto 𝕜))
     (h₂ : HasEquivUKKNorm 𝕜 (StrongDual 𝕜 X) WeakStarTendsto) :
-    ∃ (Y : Type) (_ : NormedAddCommGroup Y) (_ : NormedSpace 𝕜 Y) (_ : X ≃L[𝕜] Y),
+    ∃ (Y : Type u) (_ : NormedAddCommGroup Y) (_ : NormedSpace 𝕜 Y) (_ : X ≃L[𝕜] Y),
       ∀ T : Y →L[𝕜] Y, ∃ y : Y, ‖y‖ = 1 ∧ ‖T y‖ = ‖T‖ := by
   sorry
 

@@ -35,12 +35,14 @@ noncomputable section
 
 namespace NormAttainment
 
+universe u
+
 /-- **Theorem 1.** Over `𝕜 = ℝ` or `𝕜 = ℂ` there is a separable, infinite-dimensional, reflexive
 Banach space `X` on which every bounded operator is, in exactly one way, a scalar multiple of the
 identity plus a compact operator (`𝓛(X) = 𝕜 I ⊕ 𝓚(X)`), whose operator space `𝓛(X)` is reflexive,
 and on which every bounded operator attains its norm. -/
-theorem exists_reflexive_space_every_operator_attains_norm (𝕜 : Type*) [RCLike 𝕜] :
-    ∃ (X : Type) (_ : NormedAddCommGroup X) (_ : NormedSpace 𝕜 X) (_ : CompleteSpace X),
+theorem exists_reflexive_space_every_operator_attains_norm (𝕜 : Type u) [RCLike 𝕜] :
+    ∃ (X : Type u) (_ : NormedAddCommGroup X) (_ : NormedSpace 𝕜 X) (_ : CompleteSpace X),
       TopologicalSpace.SeparableSpace X ∧
       ¬ FiniteDimensional 𝕜 X ∧
       Function.Surjective (NormedSpace.inclusionInDoubleDual 𝕜 X) ∧
