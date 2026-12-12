@@ -173,20 +173,65 @@ theorem exists_weakTendsto_subseq [TopologicalSpace.SeparableSpace E] (hE : IsRe
 
 /-- The dual of a reflexive space is reflexive. -/
 theorem IsReflexive.dual (hE : IsReflexive 𝕜 E) : IsReflexive 𝕜 (StrongDual 𝕜 E) := by
-  sorry
+  intro Φ
+  refine ⟨Φ.comp (NormedSpace.inclusionInDoubleDual 𝕜 E), ?_⟩
+  ext Ψ
+  obtain ⟨x, rfl⟩ := hE Ψ
+  rfl
 
 /-- A Banach space whose dual is reflexive is reflexive. (Completeness is needed: an incomplete
 space has the same dual as its completion but is never reflexive.) -/
 theorem IsReflexive.of_dual [CompleteSpace E] (h : IsReflexive 𝕜 (StrongDual 𝕜 E)) :
     IsReflexive 𝕜 E := by
-  sorry
+  intro Ψ₀
+  by_contra hΨ₀
+  push Not at hΨ₀
+  set J := NormedSpace.inclusionInDoubleDual 𝕜 E
+  let S : Submodule 𝕜 (StrongDual 𝕜 (StrongDual 𝕜 E)) :=
+    LinearMap.range (J : E →ₗ[𝕜] StrongDual 𝕜 (StrongDual 𝕜 E))
+  have hz : Ψ₀ ∉ S := by
+    rintro ⟨x, hx⟩
+    exact hΨ₀ x hx
+  -- The range of the isometry `J` from the complete space `E` is closed, and `Θ ∈ E***`
+  -- vanishes on it but not at `Ψ₀`.
+  obtain ⟨Θ, hΘS, hΘ⟩ := @exists_dual_forall_mem_eq_zero 𝕜 _ (StrongDual 𝕜 (StrongDual 𝕜 E)) _ _
+    S (NormedSpace.inclusionInDoubleDualLi 𝕜).isometry.isUniformInducing.isComplete_range.isClosed
+    Ψ₀ hz
+  obtain ⟨f, rfl⟩ := h Θ
+  have hf : f = 0 := by
+    ext x
+    simpa [J] using hΘS (J x) ⟨x, rfl⟩
+  exact hΘ (by simp [hf])
 
 /-- An infinite-dimensional separable reflexive space has a weakly null sequence of unit
 vectors. -/
 theorem exists_unit_weakTendsto_zero [TopologicalSpace.SeparableSpace E] (hE : IsReflexive 𝕜 E)
     (hinf : ¬ FiniteDimensional 𝕜 E) :
     ∃ u : ℕ → E, (∀ n, ‖u n‖ = 1) ∧ WeakTendsto 𝕜 u 0 := by
-  sorry
+  obtain ⟨R, f, -, hfR, hsep⟩ := exists_seq_norm_le_one_le_norm_sub (𝕜 := 𝕜) hinf
+  obtain ⟨φ, x, hφ, hx, -⟩ := exists_weakTendsto_subseq hE hfR
+  -- consecutive differences of the weakly convergent subsequence
+  set d : ℕ → E := fun n => f (φ (n + 1)) - f (φ n)
+  have hd1 : ∀ n, 1 ≤ ‖d n‖ := fun n => hsep (hφ.injective.ne (Nat.succ_ne_self n))
+  have hd0 : ∀ n, d n ≠ 0 := fun n h => by
+    have := hd1 n
+    rw [h, norm_zero] at this
+    linarith
+  have hdw : ∀ g : StrongDual 𝕜 E, Tendsto (fun n => g (d n)) atTop (𝓝 0) := by
+    intro g
+    have h1 : Tendsto (fun n => g (f (φ (n + 1)))) atTop (𝓝 (g x)) :=
+      (hx g).comp (tendsto_add_atTop_nat 1)
+    have h2 : Tendsto (fun n => g (f (φ n))) atTop (𝓝 (g x)) := hx g
+    simpa [d] using h1.sub h2
+  refine ⟨fun n => (‖d n‖⁻¹ : 𝕜) • d n, fun n => norm_smul_inv_norm (hd0 n), fun g => ?_⟩
+  rw [map_zero]
+  refine squeeze_zero_norm (fun n => ?_) (tendsto_zero_iff_norm_tendsto_zero.1 (hdw g))
+  rw [map_smul, smul_eq_mul, norm_mul]
+  have hle : ‖(‖d n‖⁻¹ : 𝕜)‖ ≤ 1 := by
+    rw [norm_inv, RCLike.norm_ofReal, abs_norm]
+    exact inv_le_one_of_one_le₀ (hd1 n)
+  calc ‖(‖d n‖⁻¹ : 𝕜)‖ * ‖g (d n)‖ ≤ 1 * ‖g (d n)‖ := by gcongr
+    _ = ‖g (d n)‖ := one_mul _
 
 /-- **Mazur's lemma.** A weakly null sequence has, beyond any index, convex combinations of
 arbitrarily small norm. -/
@@ -194,11 +239,59 @@ theorem exists_convexCombination_norm_lt {u : ℕ → E} (h : WeakTendsto 𝕜 u
     (hε : 0 < ε) :
     ∃ (s : Finset ℕ) (w : ℕ → ℝ), (∀ n ∈ s, N ≤ n) ∧ (∀ n ∈ s, 0 ≤ w n) ∧
       ∑ n ∈ s, w n = 1 ∧ ‖∑ n ∈ s, ((w n : ℝ) : 𝕜) • u n‖ < ε := by
-  sorry
+  let _ : NormedSpace ℝ E := .restrictScalars ℝ 𝕜 E
+  have _ : IsScalarTower ℝ 𝕜 E := .restrictScalars ℝ 𝕜 E
+  by_contra hcon
+  push Not at hcon
+  set v : ℕ → E := fun k => u (k + N)
+  -- The convex hull of the tail misses the ball of radius `ε`.
+  have hdisj : Disjoint (Metric.ball (0 : E) ε) (convexHull ℝ (Set.range v)) := by
+    rw [Set.disjoint_left]
+    intro y hy hyA
+    rw [convexHull_range_eq_exists_affineCombination] at hyA
+    obtain ⟨s, w, hw0, hw1, rfl⟩ := hyA
+    rw [Finset.affineCombination_eq_linear_combination s v w hw1, mem_ball_zero_iff] at hy
+    have key := hcon (s.map (addRightEmbedding N)) (fun n => w (n - N))
+      (by simp) (by simpa using hw0) (by simpa using hw1)
+    simp only [Finset.sum_map, addRightEmbedding_apply, add_tsub_cancel_right] at key
+    simp only [v, RCLike.real_smul_eq_coe_smul (K := 𝕜)] at hy
+    linarith
+  obtain ⟨g, c, hg1, hg2⟩ := RCLike.geometric_hahn_banach_open (𝕜 := 𝕜) (convex_ball 0 ε)
+    Metric.isOpen_ball (convex_convexHull ℝ _) hdisj
+  have hc : 0 < c := by simpa using hg1 0 (Metric.mem_ball_self hε)
+  have hle : ∀ k, c ≤ RCLike.re (g (u (k + N))) := fun k =>
+    hg2 _ (subset_convexHull ℝ _ ⟨k, rfl⟩)
+  have hlim : Tendsto (fun k => RCLike.re (g (u (k + N)))) atTop (𝓝 0) := by
+    have := (RCLike.continuous_re.tendsto _).comp ((h g).comp (tendsto_add_atTop_nat N))
+    simpa [Function.comp_def] using this
+  obtain ⟨k, hk⟩ := (hlim.eventually (gt_mem_nhds hc)).exists
+  exact absurd (hle k) (not_le.2 hk)
 
 /-- The closed unit ball of a reflexive space is compact in the weak topology. -/
 theorem isCompact_closedBall_weakSpace (hE : IsReflexive 𝕜 E) :
     IsCompact (toWeakSpace 𝕜 E '' Metric.closedBall (0 : E) 1) := by
-  sorry
+  have hK := WeakDual.isCompact_closedBall (𝕜 := 𝕜) (E := StrongDual 𝕜 E) 0 1
+  -- Reflexivity: the embedding of `(E, weak)` into `(E**, weak-star)` is onto.
+  have hrange : WeakDual.toStrongDual ⁻¹' Metric.closedBall
+      (0 : StrongDual 𝕜 (StrongDual 𝕜 E)) 1 ⊆
+        Set.range (NormedSpace.inclusionInDoubleDualWeak 𝕜 E) := by
+    intro Φ _
+    obtain ⟨x, hx⟩ := hE (WeakDual.toStrongDual Φ)
+    exact ⟨toWeakSpace 𝕜 E x, hx⟩
+  have hc := (NormedSpace.isEmbedding_inclusionInDoubleDualWeak 𝕜 E).isInducing.isCompact_preimage'
+    hK hrange
+  have key : ∀ w : WeakSpace 𝕜 E,
+      ‖WeakDual.toStrongDual (NormedSpace.inclusionInDoubleDualWeak 𝕜 E w)‖ =
+        ‖(toWeakSpace 𝕜 E).symm w‖ :=
+    fun w => norm_inclusionInDoubleDual ((toWeakSpace 𝕜 E).symm w)
+  convert hc using 1
+  ext w
+  simp only [Set.mem_preimage, Metric.mem_closedBall, dist_zero_right, Set.mem_image]
+  rw [key]
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    simpa using hx
+  · intro hw
+    exact ⟨(toWeakSpace 𝕜 E).symm w, hw, by simp⟩
 
 end NormAttainment
