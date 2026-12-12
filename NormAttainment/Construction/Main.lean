@@ -1,6 +1,7 @@
 module
 
 public import NormAttainment.Defs
+public import NormAttainment.Construction.Walsh
 
 /-!
 # The space of Section 2 of the draft
