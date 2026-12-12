@@ -83,7 +83,8 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
 * [~] R5 `Renorming/Perturb/*.lean`: every bad set is nowhere dense (local test, the drop
   (renorm:drop), regions and cells, the finite families via Mazur's lemma, the new unit ball,
   the gain (renorm:gain), and the exclusion of large evaluations). This is the heart of
-  Section 3.
+  Section 3. Proved: LocalTest, Drop, Scheme, Gain, Param, Families, Statement (from the
+  leaves). Open: the 9 leaves of `Exclude.lean` (`wt/exclude`).
 * [x] R6 `Renorming/Main.lean`: Baire category and the renormed type.
 
 ## Part C: the space of Section 2 (`Construction/`)
@@ -100,13 +101,13 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
 * [x] C4 the norm `‖x‖ = sup_{v ∈ V} |v x|` on finitely supported vectors and the completion `X`;
   initial families in the unit balls, coordinate projections bounded, separability, infinite
   dimension.
-* [~] C5 basic estimates: (low:q), (low:C), (low:full), (low:four).
+* [x] C5 basic estimates: (low:q), (low:C), (low:full), (low:four).
 * [~] C6 Lemma `low:escape` and reflexivity of `X`.
 * [~] C7 the selection (low:select) and Lemma `low:one`.
 * [~] C8 the signed sums (low:ind).
-* [~] C9 operators: (low:legal), the scalar `λ`, (low:escapeop), `T - λ I` compact.
+* [x] C9 operators: (low:legal), the scalar `λ`, (low:escapeop), `T - λ I` compact (from C6, C8).
 * [x] C10 the tensor `z = lim z_t`.
-* [~] C11 the upper estimate (low:upper) and the two uniformly Kadec–Klee norms.
+* [x] C11 the upper estimate (low:upper) and the two uniformly Kadec–Klee norms.
 * [x] C12 `Construction/Main.lean`: assembly.
 
 ## Part N: the scalar-plus-nuclear space (`Nuclear/`, second draft)
@@ -202,3 +203,10 @@ approximation property). Blueprint and decomposition: to be written on `wt/nucle
   Pisier's ICM 1983 Problem 2) in `Challenge.lean`, `Nuclear/Main.lean` and `comparator.json`.
   Operators of Section 2 merged (`wt/operators`): every operator on the space of Theorem 1 is a
   scalar plus a compact operator, modulo (low:ind) and the escape decomposition.
+* 2026-12-12: merged `wt/ukk` ((low:upper) in `Construction/Upper.lean` via Hölder over pairs
+  with exponents 4/3 and 4; the equivalent UKK norm with `‖x‖ ≤ |x|₁ ≤ 10 ‖x‖`; the weak-star UKK
+  dual norm with constant 22 in place of `20 (∑ k⁻²)^{1/8}`), `wt/perturb` (LocalTest, Drop with
+  `κ = (r/480) min(ρ_N(r/24), ρ_{N*}(r/24))`, Scheme, Gain; compactness and injectivity of `J`
+  and `b < 1/10` turn out to be unused in R5) and `wt/families` (absolute Mazur lemma in
+  `C(B_{X*})`, region and cell recursion). Open for Theorem 1: (low:one) and (low:ind)
+  (`wt/blocks`), the escape decomposition (`wt/escape`), `Exclude.lean` (`wt/exclude`).
