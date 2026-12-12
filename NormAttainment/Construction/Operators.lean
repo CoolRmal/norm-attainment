@@ -3,6 +3,7 @@ module
 public import NormAttainment.Construction.Reflexive
 public import NormAttainment.Construction.Legal
 public import NormAttainment.Construction.EscapeOp
+public import NormAttainment.Construction.Compact
 
 /-!
 # The operators (Section 2.6 of the draft)
@@ -52,6 +53,10 @@ theorem exists_escapeop (T : Space 𝕜 S →L[𝕜] Space 𝕜 S) :
 
 /-- **Every operator on `X` is a scalar plus a compact operator.** -/
 theorem isScalarPlusCompact_space : IsScalarPlusCompact 𝕜 (Space 𝕜 S) := by
-  sorry
+  intro T
+  obtain ⟨c, -, hc⟩ := exists_escapeop S T
+  exact ⟨c, T - c • ContinuousLinearMap.id 𝕜 (Space 𝕜 S),
+    isCompactOperator_of_escapeNull S (K := T - c • ContinuousLinearMap.id 𝕜 (Space 𝕜 S)) hc,
+    by abel⟩
 
 end NormAttainment.Construction
