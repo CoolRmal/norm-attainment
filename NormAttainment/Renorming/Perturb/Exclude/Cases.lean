@@ -469,7 +469,8 @@ theorem norm_G_T_Y_le_of_pos (hC : Choice θ s ρ δ γ r κ d η ξ)
       (t * ‖p.W z (c • ContinuousLinearMap.id 𝕜 X + K)‖) ≤
       t * (Real.exp (2 * ξ) + (1 + δ) ^ 2 * ((6 * η / ρ + 3 * d) *
         ((1 + 11 / 10 * δ) ^ 2 * Real.exp (2 * ξ) + Real.exp (2 * ξ)))) := by
-    have := mul_le_mul_of_nonneg_right hpA (norm_nonneg (p.W z (c • ContinuousLinearMap.id 𝕜 X + K)))
+    have := mul_le_mul_of_nonneg_right hpA
+      (norm_nonneg (p.W z (c • ContinuousLinearMap.id 𝕜 X + K)))
     have := mul_le_mul_of_nonneg_left (this.trans hW') (by linarith : 0 ≤ t)
     calc _ = t * (Param.A N δ (P.rep ℓ.n ℓ.m) * Param.A N δ (P.rep ℓ'.n ℓ'.m) *
           ‖p.W z (c • ContinuousLinearMap.id 𝕜 X + K)‖) := by ring
