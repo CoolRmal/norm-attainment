@@ -83,8 +83,70 @@ theorem tendsto_dual_comp_of_isCompactOperator (N : EquivNorm 𝕜 X) {K : X →
 
 namespace Families
 
+/-! ### Convex combinations with real weights -/
+
+theorem sum_ofReal_mul_const_add {ι : Type*} (t : Finset ι) (w : ι → ℝ)
+    (hw : ∑ j ∈ t, w j = 1) (C : 𝕜) (D : ι → 𝕜) :
+    ∑ j ∈ t, ((w j : ℝ) : 𝕜) * (C + D j) = C + ∑ j ∈ t, ((w j : ℝ) : 𝕜) * D j := by
+  have h : ∑ j ∈ t, ((w j : ℝ) : 𝕜) = 1 := by
+    rw [← RCLike.ofReal_sum, hw, RCLike.ofReal_one]
+  rw [Finset.sum_congr rfl fun j _ => mul_add (((w j : ℝ) : 𝕜)) C (D j),
+    Finset.sum_add_distrib, ← Finset.sum_mul, h, one_mul]
+
+theorem sum_ofReal_mul_add_const {ι : Type*} (t : Finset ι) (w : ι → ℝ)
+    (hw : ∑ j ∈ t, w j = 1) (C : 𝕜) (D : ι → 𝕜) :
+    ∑ j ∈ t, ((w j : ℝ) : 𝕜) * (D j + C) = ∑ j ∈ t, ((w j : ℝ) : 𝕜) * D j + C := by
+  rw [Finset.sum_congr rfl fun j _ => by rw [add_comm (D j) C], sum_ofReal_mul_const_add t w hw,
+    add_comm]
+
+theorem norm_sum_ofReal_mul_le {ι : Type*} (t : Finset ι) (w : ι → ℝ)
+    (hw0 : ∀ j ∈ t, 0 ≤ w j) (hw : ∑ j ∈ t, w j = 1) (Z : ι → 𝕜) {B : ℝ}
+    (hZ : ∀ j ∈ t, ‖Z j‖ ≤ B) : ‖∑ j ∈ t, ((w j : ℝ) : 𝕜) * Z j‖ ≤ B := by
+  refine (norm_sum_le _ _).trans ?_
+  calc ∑ j ∈ t, ‖((w j : ℝ) : 𝕜) * Z j‖ ≤ ∑ j ∈ t, w j * B :=
+        Finset.sum_le_sum fun j hj => by
+          rw [norm_mul, RCLike.norm_ofReal, abs_of_nonneg (hw0 j hj)]
+          exact mul_le_mul_of_nonneg_left (hZ j hj) (hw0 j hj)
+    _ = B := by rw [← Finset.sum_mul, hw, one_mul]
+
+/-- Averaging `(f + β v_k)(T (x + u_k))` (blueprint §10). -/
+theorem sum_ofReal_mul_apply {ι : Type*} (t : Finset ι) (w : ι → ℝ) (hw : ∑ k ∈ t, w k = 1)
+    (f : StrongDual 𝕜 X) (β : 𝕜) (v : ι → StrongDual 𝕜 X) (x : X) (u : ι → X)
+    (T : X →L[𝕜] X) :
+    ∑ k ∈ t, ((w k : ℝ) : 𝕜) * (f + β • v k) (T (x + u k)) =
+      f (T x) + f (T (∑ k ∈ t, ((w k : ℝ) : 𝕜) • u k)) +
+        β * (∑ k ∈ t, ((w k : ℝ) : 𝕜) • v k) (T x) +
+        β * ∑ k ∈ t, ((w k : ℝ) : 𝕜) * v k (T (u k)) := by
+  have h : ∑ k ∈ t, ((w k : ℝ) : 𝕜) = 1 := by
+    rw [← RCLike.ofReal_sum, hw, RCLike.ofReal_one]
+  calc ∑ k ∈ t, ((w k : ℝ) : 𝕜) * (f + β • v k) (T (x + u k))
+      = ∑ k ∈ t, (((w k : ℝ) : 𝕜) * f (T x) + ((w k : ℝ) : 𝕜) * f (T (u k)) +
+          β * (((w k : ℝ) : 𝕜) * v k (T x)) + β * (((w k : ℝ) : 𝕜) * v k (T (u k)))) := by
+        refine Finset.sum_congr rfl fun k _ => ?_
+        simp only [add_apply, smul_apply, map_add, smul_eq_mul]
+        ring
+    _ = (∑ k ∈ t, ((w k : ℝ) : 𝕜)) * f (T x) + ∑ k ∈ t, ((w k : ℝ) : 𝕜) * f (T (u k)) +
+          β * ∑ k ∈ t, ((w k : ℝ) : 𝕜) * v k (T x) +
+          β * ∑ k ∈ t, ((w k : ℝ) : 𝕜) * v k (T (u k)) := by
+        rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib,
+          Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
+    _ = _ := by
+        rw [h, one_mul]
+        simp only [map_sum, map_smul, smul_eq_mul, sum_apply, smul_apply]
+
 variable {N : EquivNorm 𝕜 X} {z : StrongDual 𝕜 (X →L[𝕜] X)} {ρ r d η : ℝ}
   {P : Partition N ρ r d} (F : Families N z P η) {θ s δ γ κ ξ : ℝ}
+
+/-- The expansion of a lifted evaluation `G_ℓ(T Y_ℓ)` in powers of the sign `s_σ`. -/
+theorem G_apply_Y (δ γ : ℝ) (ℓ : Lift) (T : X →L[𝕜] X) :
+    F.G δ γ ℓ (T (F.Y δ γ ℓ)) = ((Param.A N δ (P.rep ℓ.n ℓ.m) : ℝ) : 𝕜) ^ 2 *
+      (((P.rep ℓ.n ℓ.m).f + P.β γ ℓ.n ℓ.m • F.v ℓ.n ℓ.k) (T ((P.rep ℓ.n ℓ.m).x + F.u ℓ.n ℓ.k)) +
+        ((ℓ.sgn γ : ℝ) : 𝕜) * (((P.rep ℓ.n ℓ.m).f + P.β γ ℓ.n ℓ.m • F.v ℓ.n ℓ.k)
+            (T (F.e ℓ.n ℓ.m ℓ.j)) +
+          (P.rep ℓ.n ℓ.m).c * F.e' ℓ.n ℓ.m ℓ.j (T ((P.rep ℓ.n ℓ.m).x + F.u ℓ.n ℓ.k))) +
+        ((ℓ.sgn γ : ℝ) : 𝕜) ^ 2 * ((P.rep ℓ.n ℓ.m).c * F.e' ℓ.n ℓ.m ℓ.j (T (F.e ℓ.n ℓ.m ℓ.j)))) := by
+  simp only [Families.G, Families.Y, smul_apply, map_smul, map_add, add_apply, smul_eq_mul]
+  ring
 
 /-- Residuals and codes of late regions are annihilated by compact operators (from (R4), (C5)
 and `tendsto_of_isCompactOperator_of_weakTendsto`, `tendsto_dual_comp_of_isCompactOperator`). -/
@@ -147,7 +209,185 @@ theorem gain (hC : Choice θ s ρ δ γ r κ d η ξ) (hzN : ∀ T : X →L[𝕜
     (T : X →L[𝕜] X) :
     ‖p.W z T‖ ≤ (Param.A N δ p ^ 2)⁻¹ * M'.opNorm T +
       (6 * η / ρ + 3 * d) * (N.opNorm T + M'.opNorm T) := by
-  sorry
+  obtain ⟨hρ8, hδρ, hsq, hγsq, hr, hγ, hη⟩ := hC.small
+  have hρ := hC.ρ_pos
+  have hδ := hC.δ_pos
+  have hγ0 := hC.γ_pos.le
+  have hd := hC.d_pos
+  have hη0 := hC.η_pos
+  have hTN := N.opNorm_nonneg T
+  have hTM := M'.opNorm_nonneg T
+  obtain ⟨n, m, hact, hD⟩ := P.exists_active p hp
+  have hqb := (P.rep_isParam n m).bounds
+  have hpb := hp.isParam.bounds
+  have hβ := P.norm_β_le_two hC hact
+  obtain ⟨hA1, hA⟩ := Param.A_mem hδ.le hqb.1 hqb.2.1
+  obtain ⟨hA1p, hAp⟩ := Param.A_mem hδ.le hpb.1 hpb.2.1
+  -- each lifted evaluation is bounded by `‖T‖_{M'}`
+  have hM : ∀ ℓ, F.Valid ℓ → ‖F.G δ γ ℓ (T (F.Y δ γ ℓ))‖ ≤ M'.opNorm T := fun ℓ hℓ =>
+    (M'.norm_apply_le_dual_mul _ _).trans <| by
+      calc M'.dual (F.G δ γ ℓ) * M' (T (F.Y δ γ ℓ)) ≤ 1 * (M'.opNorm T * 1) :=
+            mul_le_mul (hG ℓ hℓ) ((M'.le_opNorm _ _).trans
+              (mul_le_mul_of_nonneg_left (hY ℓ hℓ) hTM)) (M'.nonneg _) zero_le_one
+        _ = _ := by ring
+  -- abbreviations
+  obtain ⟨A, hAdef⟩ : ∃ A : ℝ, A = Param.A N δ (P.rep n m) := ⟨_, rfl⟩
+  obtain ⟨g, hg⟩ : ∃ g : ℕ → 𝕜, ∀ k, g k =
+      ((P.rep n m).f + P.β γ n m • F.v n k) (T ((P.rep n m).x + F.u n k)) := ⟨_, fun _ => rfl⟩
+  obtain ⟨Ψ, hΨ⟩ : ∃ Ψ : ℕ → 𝕜, ∀ j, Ψ j = F.e' n m j (T (F.e n m j)) := ⟨_, fun _ => rfl⟩
+  -- the average over the sign
+  have hpair : ∀ k j, F.G δ γ ⟨n, m, k, j, true⟩ (T (F.Y δ γ ⟨n, m, k, j, true⟩)) +
+      F.G δ γ ⟨n, m, k, j, false⟩ (T (F.Y δ γ ⟨n, m, k, j, false⟩)) =
+      2 * ((A : 𝕜) ^ 2 * g k + (A : 𝕜) ^ 2 * ((γ : 𝕜) * ((P.rep n m).c * Ψ j))) := by
+    intro k j
+    have h1 : ((Lift.sgn γ ⟨n, m, k, j, true⟩ : ℝ) : 𝕜) = ((Real.sqrt γ : ℝ) : 𝕜) := by
+      simp [Lift.sgn]
+    have h2 : ((Lift.sgn γ ⟨n, m, k, j, false⟩ : ℝ) : 𝕜) = -((Real.sqrt γ : ℝ) : 𝕜) := by
+      simp [Lift.sgn]
+    have hs : ((Real.sqrt γ : ℝ) : 𝕜) ^ 2 = (γ : 𝕜) := by
+      rw [← RCLike.ofReal_pow, Real.sq_sqrt hγ0]
+    rw [F.G_apply_Y, F.G_apply_Y, h1, h2, hg, hΨ, hAdef]
+    linear_combination (2 * ((Param.A N δ (P.rep n m) : ℝ) : 𝕜) ^ 2 *
+      ((P.rep n m).c * F.e' n m j (T (F.e n m j)))) * hs
+  have hΦ : ∀ k ∈ F.Ra n m, ∀ j ∈ F.Q n m,
+      ‖(A : 𝕜) ^ 2 * g k + (A : 𝕜) ^ 2 * ((γ : 𝕜) * ((P.rep n m).c * Ψ j))‖ ≤ M'.opNorm T := by
+    intro k hk j hj
+    have h1 := hM _ (show F.Valid ⟨n, m, k, j, true⟩ from ⟨hact, hk, hj⟩)
+    have h2 := hM _ (show F.Valid ⟨n, m, k, j, false⟩ from ⟨hact, hk, hj⟩)
+    have h3 : ‖(2 : 𝕜) * ((A : 𝕜) ^ 2 * g k + (A : 𝕜) ^ 2 * ((γ : 𝕜) * ((P.rep n m).c * Ψ j)))‖
+        ≤ 2 * M'.opNorm T := by
+      rw [← hpair]
+      exact (norm_add_le _ _).trans (by linarith)
+    rw [norm_mul, RCLike.norm_two] at h3
+    linarith
+  -- the double average
+  have hSnorm : ‖∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) * ∑ j ∈ F.Q n m,
+      ((F.wc n m j : ℝ) : 𝕜) * ((A : 𝕜) ^ 2 * g k +
+        (A : 𝕜) ^ 2 * ((γ : 𝕜) * ((P.rep n m).c * Ψ j)))‖ ≤ M'.opNorm T :=
+    norm_sum_ofReal_mul_le _ _ (fun k _ => F.wa_nonneg n m k) (F.wa_sum n m) _ fun k hk =>
+      norm_sum_ofReal_mul_le _ _ (fun j _ => F.wc_nonneg n m j) (F.wc_sum n m) _ fun j hj =>
+        hΦ k hk j hj
+  have hSval : ∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) * ∑ j ∈ F.Q n m,
+      ((F.wc n m j : ℝ) : 𝕜) * ((A : 𝕜) ^ 2 * g k +
+        (A : 𝕜) ^ 2 * ((γ : 𝕜) * ((P.rep n m).c * Ψ j))) =
+      (A : 𝕜) ^ 2 * (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) * g k +
+        (γ : 𝕜) * ((P.rep n m).c * ∑ j ∈ F.Q n m, ((F.wc n m j : ℝ) : 𝕜) * Ψ j)) := by
+    simp only [sum_ofReal_mul_const_add _ _ (F.wc_sum n m)]
+    rw [sum_ofReal_mul_add_const _ _ (F.wa_sum n m), mul_add, Finset.mul_sum, Finset.mul_sum,
+      Finset.mul_sum, Finset.mul_sum]
+    congr 1
+    · exact Finset.sum_congr rfl fun k _ => by ring
+    · exact Finset.sum_congr rfl fun j _ => by ring
+  have hgsum := sum_ofReal_mul_apply (F.Ra n m) (F.wa n m) (F.wa_sum n m) (P.rep n m).f
+    (P.β γ n m) (F.v n) (P.rep n m).x (F.u n) T
+  simp only [← hg] at hgsum
+  -- the four error terms
+  have he1 : ‖(P.rep n m).f (T (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) • F.u n k))‖ ≤
+      η * N.opNorm T :=
+    calc _ ≤ N.dual (P.rep n m).f * N (T (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) • F.u n k)) :=
+          N.norm_apply_le_dual_mul _ _
+      _ ≤ 1 * (N.opNorm T * η) :=
+          mul_le_mul hqb.2.1 ((N.le_opNorm _ _).trans
+            (mul_le_mul_of_nonneg_left (F.mazur_u n m) hTN)) (N.nonneg _) zero_le_one
+      _ = _ := by ring
+  have he2 : ‖P.β γ n m * (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) • F.v n k)
+      (T (P.rep n m).x)‖ ≤ 2 * (η * N.opNorm T) := by
+    rw [norm_mul]
+    refine mul_le_mul hβ ?_ (norm_nonneg _) zero_le_two
+    calc _ ≤ N.dual (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) • F.v n k) * N (T (P.rep n m).x) :=
+          N.norm_apply_le_dual_mul _ _
+      _ ≤ η * (N.opNorm T * 1) :=
+          mul_le_mul (F.mazur_v n m) ((N.le_opNorm _ _).trans
+            (mul_le_mul_of_nonneg_left hqb.1 hTN)) (N.nonneg _) hη0.le
+      _ = _ := by ring
+  have he3 : ‖P.β γ n m * (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) * F.v n k (T (F.u n k)) -
+      (P.base n).c * z T)‖ ≤ 2 * (η * N.opNorm T) := by
+    rw [norm_mul]
+    exact mul_le_mul hβ (F.mazur_uv n m T) (norm_nonneg _) zero_le_two
+  have he4 : ‖(γ : 𝕜) * ((P.rep n m).c *
+      (∑ j ∈ F.Q n m, ((F.wc n m j : ℝ) : 𝕜) * Ψ j - z T))‖ ≤ γ * (2 * (η * N.opNorm T)) := by
+    rw [norm_mul, norm_mul, RCLike.norm_ofReal, abs_of_nonneg hγ0]
+    refine mul_le_mul_of_nonneg_left (mul_le_mul (Param.norm_c_le_two (P.rep_isParam n m)) ?_
+      (norm_nonneg _) zero_le_two) hγ0
+    simp only [hΨ]
+    exact F.code_mazur n m T
+  -- the identity `Σ = A² (W(p̄)(T) + error)`
+  have hβc := P.β_mul_base_c hρ γ hact
+  push_cast at hβc
+  have hid : (A : 𝕜) ^ 2 * (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) * g k +
+      (γ : 𝕜) * ((P.rep n m).c * ∑ j ∈ F.Q n m, ((F.wc n m j : ℝ) : 𝕜) * Ψ j)) =
+      (A : 𝕜) ^ 2 * ((P.rep n m).W z T +
+        ((P.rep n m).f (T (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) • F.u n k)) +
+          P.β γ n m * (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) • F.v n k) (T (P.rep n m).x) +
+          P.β γ n m * (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) * F.v n k (T (F.u n k)) -
+            (P.base n).c * z T) +
+          (γ : 𝕜) * ((P.rep n m).c *
+            (∑ j ∈ F.Q n m, ((F.wc n m j : ℝ) : 𝕜) * Ψ j - z T)))) := by
+    rw [hgsum, Param.W_apply]
+    linear_combination ((A : 𝕜) ^ 2 * z T) * hβc
+  rw [hSval, hid, norm_mul, norm_pow, RCLike.norm_ofReal] at hSnorm
+  have hA0 : 0 < A := by rw [hAdef]; linarith
+  rw [abs_of_pos hA0, ← le_inv_mul_iff₀ (by positivity)] at hSnorm
+  -- `|W(p̄)(T)| ≤ A(p̄)⁻² ‖T‖_{M'} + 6 η ‖T‖_N`
+  have hδ1 : δ ≤ 1 := by linarith
+  have hρ1 : ρ ≤ 1 := by linarith
+  have hδρ1 : δ * ρ ≤ 1 * 1 := mul_le_mul hδ1 hρ1 hρ.le zero_le_one
+  have hγ2 : γ * (2 * (η * N.opNorm T)) ≤ 1 / 2 * (2 * (η * N.opNorm T)) :=
+    mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+  have hWq : ‖(P.rep n m).W z T‖ ≤ (A ^ 2)⁻¹ * M'.opNorm T + 6 * (η * N.opNorm T) := by
+    have h1 := norm_sub_le ((P.rep n m).W z T +
+        ((P.rep n m).f (T (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) • F.u n k)) +
+          P.β γ n m * (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) • F.v n k) (T (P.rep n m).x) +
+          P.β γ n m * (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) * F.v n k (T (F.u n k)) -
+            (P.base n).c * z T) +
+          (γ : 𝕜) * ((P.rep n m).c *
+            (∑ j ∈ F.Q n m, ((F.wc n m j : ℝ) : 𝕜) * Ψ j - z T))))
+      ((P.rep n m).f (T (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) • F.u n k)) +
+          P.β γ n m * (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) • F.v n k) (T (P.rep n m).x) +
+          P.β γ n m * (∑ k ∈ F.Ra n m, ((F.wa n m k : ℝ) : 𝕜) * F.v n k (T (F.u n k)) -
+            (P.base n).c * z T) +
+          (γ : 𝕜) * ((P.rep n m).c *
+            (∑ j ∈ F.Q n m, ((F.wc n m j : ℝ) : 𝕜) * Ψ j - z T)))
+    rw [add_sub_cancel_right] at h1
+    have h2 := (norm_add_le _ _).trans (add_le_add norm_add₃_le le_rfl) |>.trans
+      (add_le_add (add_le_add (add_le_add he1 he2) he3) he4)
+    linarith
+  -- from `p̄` to `p`
+  have hWpq := Param.norm_W_sub_le hzN hpb.2.1 hqb.1 (p := p) (q := P.rep n m) T
+  have hWpq' : ‖p.W z T - (P.rep n m).W z T‖ ≤ 2 * d * N.opNorm T :=
+    hWpq.trans (mul_le_mul_of_nonneg_right (by linarith) hTN)
+  have hsplit : ‖p.W z T‖ ≤ ‖(P.rep n m).W z T‖ + ‖p.W z T - (P.rep n m).W z T‖ := by
+    simpa using norm_add_le ((P.rep n m).W z T) (p.W z T - (P.rep n m).W z T)
+  have hinv : (A ^ 2)⁻¹ ≤ (Param.A N δ p ^ 2)⁻¹ + d := by
+    have hab : |Param.A N δ p - A| ≤ δ * (d / 20) := by
+      rw [hAdef, Param.A, Param.A, show 1 + δ * Param.H N p - (1 + δ * Param.H N (P.rep n m)) =
+        δ * (Param.H N p - Param.H N (P.rep n m)) by ring, abs_mul, abs_of_pos hδ]
+      exact mul_le_mul_of_nonneg_left ((Param.abs_H_sub_le p _).trans (by linarith)) hδ.le
+    have hA1' : 1 ≤ A := by rw [hAdef]; linarith
+    have hAp1 : 1 ≤ Param.A N δ p := by linarith
+    rw [← sub_le_iff_le_add', inv_sub_inv (by positivity) (by positivity),
+      div_le_iff₀ (by positivity)]
+    have h1 := abs_le.1 hab
+    have h2 : 1 ≤ A ^ 2 * Param.A N δ p ^ 2 :=
+      one_le_mul_of_one_le_of_one_le (one_le_pow₀ hA1') (one_le_pow₀ hAp1)
+    have h3 : Param.A N δ p ^ 2 - A ^ 2 ≤ δ * (d / 20) * (Param.A N δ p + A) := by
+      have : Param.A N δ p ^ 2 - A ^ 2 = (Param.A N δ p - A) * (Param.A N δ p + A) := by ring
+      rw [this]
+      exact mul_le_mul_of_nonneg_right h1.2 (by linarith)
+    have h4 : δ * (d / 20) * (Param.A N δ p + A) ≤ 1 * (d / 20) * 4 := by
+      have hA2 : A ≤ 1 + δ := by rw [hAdef]; exact hA
+      exact mul_le_mul (mul_le_mul_of_nonneg_right hδ1 (by positivity)) (by linarith)
+        (by linarith) (by positivity)
+    exact (h3.trans (h4.trans (by linarith))).trans (le_mul_of_one_le_right hd.le h2)
+  have h6 : 6 * η ≤ 6 * η / ρ := by
+    rw [le_div_iff₀ hρ]
+    exact mul_le_of_le_one_right (by positivity) hρ1
+  have h7 := mul_le_mul_of_nonneg_right hinv hTM
+  have h8 := mul_le_mul_of_nonneg_right h6 hTN
+  have h9 : 0 ≤ 6 * η / ρ * M'.opNorm T := mul_nonneg (by positivity) hTM
+  have h10 := mul_nonneg hd.le hTM
+  have h11 := mul_nonneg hd.le hTN
+  linarith
 
 /-- **The comparison** (blueprint §11.6, leaf): for valid lifts `ℓ, ℓ'` in the same region and
 `p̄` the representative of the cell of `ℓ` or of `ℓ'`,
