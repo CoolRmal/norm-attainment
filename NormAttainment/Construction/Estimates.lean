@@ -202,13 +202,83 @@ theorem sum_rpow_atomEval_le {s : Finset ℕ} (v : ℕ → ↥(V 𝕜 S))
   rpow_sum_le_of_dual S fun β hβF hβ => norm_sum_mul_atomEval_le S v hv β hβF hβ y
 
 /-- **(low:q) for entries**: the same bound for the functionals `d_l` of valid entries with
-strictly successive entry intervals ("by convexity, selecting one constituent from each entry
-with an optional phase and allowing zero"). -/
+strictly successive entry intervals. For each entry select the constituent atom (with nonzero
+coefficient) of largest modulus on `x`; since the sum of the absolute coefficients is at most
+one, `|d_l(x)|` is at most the modulus of the selected atom, and the selected atoms have
+successive footprints. -/
 theorem sum_rpow_entry_le {s : Finset ℕ} (e : ℕ → Entry 𝕜)
     (he : ∀ l ∈ s, (e l).Valid S (V 𝕜 S))
     (hs : ∀ l ∈ s, ∀ l' ∈ s, l < l' → (e l).I.Precedes (e l').I) (y : Space 𝕜 S) :
     (∑ l ∈ s, ‖toDual 𝕜 S (e l).d y‖ ^ qExp) ^ (1 / qExp) ≤ cStar⁻¹ * ‖y‖ := by
-  sorry
+  classical
+  set s' := s.filter fun l => (e l).coef 0 ≠ 0 ∨ (e l).coef 1 ≠ 0
+  -- the value of an atom of an entry on `y`
+  let x : ℕ → Fin 2 → ℝ := fun l k => ‖toDual 𝕜 S ((e l).atom k).f y‖
+  let sel : ℕ → Fin 2 := fun l =>
+    if (e l).coef 1 ≠ 0 ∧ ((e l).coef 0 = 0 ∨ x l 0 ≤ x l 1) then 1 else 0
+  have hd : ∀ l, ‖toDual 𝕜 S (e l).d y‖ ≤ ‖(e l).coef 0‖ * x l 0 + ‖(e l).coef 1‖ * x l 1 := by
+    intro l
+    rw [Entry.d_eq, map_add, map_smul, map_smul, add_apply, smul_apply, smul_apply,
+      smul_eq_mul, smul_eq_mul]
+    exact (norm_add_le _ _).trans (by rw [norm_mul, norm_mul])
+  have hsel : ∀ l ∈ s', (e l).coef (sel l) ≠ 0 ∧ ‖toDual 𝕜 S (e l).d y‖ ≤ x l (sel l) := by
+    intro l hl
+    obtain ⟨hls, hne⟩ := Finset.mem_filter.1 hl
+    have hc := (he l hls).coef_norm
+    have hx0 : 0 ≤ x l 0 := norm_nonneg _
+    have hx1 : 0 ≤ x l 1 := norm_nonneg _
+    have hw0 := norm_nonneg ((e l).coef 0)
+    have hw1 := norm_nonneg ((e l).coef 1)
+    have hdl := hd l
+    simp only [sel]
+    split_ifs with h
+    · refine ⟨h.1, ?_⟩
+      rcases h.2 with h0 | h0
+      · rw [h0, norm_zero, zero_mul, zero_add] at hdl
+        nlinarith
+      · nlinarith
+    · by_cases h1 : (e l).coef 1 = 0
+      · have h0 : (e l).coef 0 ≠ 0 := by tauto
+        rw [h1, norm_zero, zero_mul, add_zero] at hdl
+        exact ⟨h0, by nlinarith⟩
+      · push Not at h
+        have h' := h h1
+        exact ⟨h'.1, by nlinarith⟩
+  -- the selected atoms
+  let v : ℕ → ↥(V 𝕜 S) := fun l =>
+    if hl : l ∈ s' then ⟨(e l).atom (sel l), (he l (Finset.mem_filter.1 hl).1).atom_mem _
+      (hsel l hl).1⟩ else ⟨coordAtom 𝕜 S 0, coordAtom_mem_V 0⟩
+  have hv : ∀ l ∈ s', (v l).1 = (e l).atom (sel l) := fun l hl => by simp [v, hl]
+  have hJ : ∀ l ∈ s', (v l).1.J ⊆ (e l).I := fun l hl => by
+    rw [hv l hl]
+    have hb := basic_of_mem_V S _ ((he l (Finset.mem_filter.1 hl).1).atom_mem _ (hsel l hl).1)
+    exact LevelInterval.subset_trans hb.J_sub
+      ((he l (Finset.mem_filter.1 hl).1).atom_I _ (hsel l hl).1)
+  have hsucc : ∀ l ∈ s', ∀ l' ∈ s', l < l' → (v l).1.J.Precedes (v l').1.J := by
+    intro l hl l' hl' hll'
+    have h := hs l (Finset.mem_filter.1 hl).1 l' (Finset.mem_filter.1 hl').1 hll'
+    have h1 := (LevelInterval.subset_def.1 (hJ l hl)).2
+    have h2 := (LevelInterval.subset_def.1 (hJ l' hl')).1
+    simp only [LevelInterval.Precedes] at h ⊢
+    omega
+  have hmain := sum_rpow_atomEval_le S v hsucc y
+  refine le_trans (Real.rpow_le_rpow (Finset.sum_nonneg fun _ _ =>
+    Real.rpow_nonneg (norm_nonneg _) _) ?_ (by norm_num [qExp])) hmain
+  rw [← Finset.sum_filter_add_sum_filter_not s
+    (fun l => (e l).coef 0 ≠ 0 ∨ (e l).coef 1 ≠ 0)]
+  have hzero : ∑ l ∈ s.filter (fun l => ¬((e l).coef 0 ≠ 0 ∨ (e l).coef 1 ≠ 0)),
+      ‖toDual 𝕜 S (e l).d y‖ ^ qExp = 0 := by
+    refine Finset.sum_eq_zero fun l hl => ?_
+    have h := (Finset.mem_filter.1 hl).2
+    push Not at h
+    rw [Entry.d_eq, h.1, h.2, zero_smul, zero_smul, add_zero, map_zero, zero_apply, norm_zero,
+      Real.zero_rpow qExp_pos.ne']
+  rw [hzero, add_zero]
+  refine Finset.sum_le_sum fun l hl => ?_
+  have hval : atomEval 𝕜 S (v l) y = toDual 𝕜 S ((e l).atom (sel l)).f y := by
+    rw [← hv l hl, toDual_eq_atomEval (v l).2]
+  rw [hval]
+  exact Real.rpow_le_rpow (norm_nonneg _) (hsel l hl).2 qExp_pos.le
 
 /-- `L (b_L / s_L)^{4/3} ≤ 1` for labels `L`, since `D_L ≤ L`: the coefficients of (low:full)
 are admissible. -/
