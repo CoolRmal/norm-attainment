@@ -1,6 +1,6 @@
 module
 
-public import NormAttainment.Construction.Estimates
+public import NormAttainment.Construction.Select
 
 /-!
 # Selection, one block, and the signed sums (Sections 2.4 and 2.5 of the draft)
@@ -34,8 +34,8 @@ theorem exists_select (x : ℕ → Space 𝕜 S) (hx : ∀ i, ‖x i‖ ≤ 1) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ P : ℕ → ℕ, ∀ m, IsBlockLabel S.t₀ m →
       tauN m + S.t₀ + m ^ 10 < P m ∧
       ∀ i₀ : ℕ, ∃ ψ : Fin m → ℕ, StrictMono ψ ∧ (∀ i, i₀ ≤ ψ i) ∧
-        SelectCondition S m (P m) (fun i => x (φ (ψ i))) := by
-  sorry
+        SelectCondition S m (P m) (fun i => x (φ (ψ i))) :=
+  exists_select_of_norm_le_one S x hx
 
 /-- **Lemma (low:one)**: if `x_1, …, x_m` in the unit ball have successive finite support
 intervals and satisfy (low:select) with the cut `P > τ_m + t₀ + m^{10}`, then for every
