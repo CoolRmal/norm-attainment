@@ -22,13 +22,14 @@ Mathlib's `closedAbsConvexHull_eq_closure_absConvexHull` rewrites it as
 ## Main API
 
 Most statements assume `h0 : closedAbsConvexHull 𝕜 S ∈ 𝓝 0` and `hb : IsBounded S`; otherwise
-`ofSet 𝕜 S` is the norm of `E` (`ofSet_of_not`). Sufficient conditions for `h0`:
+`ofSet 𝕜 S` is the norm of `E` (`ofSet_eq_ref_of_not`). Sufficient conditions for `h0`:
 `closedAbsConvexHull_mem_nhds_of_mem_nhds` (`S ∈ 𝓝 0`) and
 `EquivNorm.closedAbsConvexHull_mem_nhds_of_forall_le` (`{N ≤ a} ⊆ closedAbsConvexHull 𝕜 S` for an
 equivalent norm `N` and `a > 0`); for `hb`: `EquivNorm.isBounded_of_forall_le` (`N ≤ b` on `S`).
 All names below are in the namespace `NormAttainment.EquivNorm`.
 
-* `ofSet_le_one_iff`: `ofSet 𝕜 S x ≤ 1 ↔ x ∈ closedAbsConvexHull 𝕜 S`; `ofSet_le_one_of_mem`;
+* `ofSet_le_one_iff`: `ofSet 𝕜 S x ≤ 1 ↔ x ∈ closedAbsConvexHull 𝕜 S` (and
+  `ofSet_le_one_iff_mem_closure` with `closure (absConvexHull 𝕜 S)`); `ofSet_le_one_of_mem`;
   `ofSet_le_iff_mem_smul` (`ofSet 𝕜 S x ≤ t ↔ x ∈ (t : 𝕜) • closedAbsConvexHull 𝕜 S`, `t > 0`).
 * The gauge: `ofSet_apply_eq_sInf` (`ofSet 𝕜 S x = sInf {r > 0 | x ∈ (r : 𝕜) • closedAbsConvexHull
   𝕜 S}`) and `ofSet_apply_eq_gauge` (`= gauge (closedAbsConvexHull 𝕜 S) x` for any real structure
@@ -140,10 +141,10 @@ theorem closedAbsConvexHull_mem_nhds_of_mem_nhds (h : S ∈ 𝓝 (0 : E)) :
   mem_of_superset h subset_closedAbsConvexHull
 
 /-- The gauge only depends on the action of the real scalars through `𝕜`. -/
-theorem gauge_eq_sInf_ofReal_smul {V : Type*} [AddCommGroup V] [Module 𝕜 V] [Module ℝ V]
-    [IsScalarTower ℝ 𝕜 V] (s : Set V) (x : V) :
+theorem gauge_eq_sInf_ofReal_smul {X : Type*} [AddCommGroup X] [Module 𝕜 X] [Module ℝ X]
+    [IsScalarTower ℝ 𝕜 X] (s : Set X) (x : X) :
     gauge s x = sInf {r : ℝ | 0 < r ∧ x ∈ (r : 𝕜) • s} := by
-  have hs : ∀ r : ℝ, ((r : 𝕜) • s : Set V) = r • s := fun r => by
+  have hs : ∀ r : ℝ, ((r : 𝕜) • s : Set X) = r • s := fun r => by
     ext y
     simp only [Set.mem_smul_set, RCLike.real_smul_eq_coe_smul (K := 𝕜)]
   simp only [gauge_def, hs]
@@ -247,7 +248,7 @@ def ofSet (S : Set E) : EquivNorm 𝕜 E :=
   haveI : IsScalarTower ℝ 𝕜 E := IsScalarTower.restrictScalars ℝ 𝕜 E
   if h : closedAbsConvexHull 𝕜 S ∈ 𝓝 0 ∧ IsBounded S then gaugeHull S h.1 h.2 else ref 𝕜 E
 
-theorem ofSet_of_not (h : ¬(closedAbsConvexHull 𝕜 S ∈ 𝓝 0 ∧ IsBounded S)) :
+theorem ofSet_eq_ref_of_not (h : ¬(closedAbsConvexHull 𝕜 S ∈ 𝓝 0 ∧ IsBounded S)) :
     ofSet 𝕜 S = ref 𝕜 E := by
   rw [ofSet, dite_eq_right h]
 
@@ -274,6 +275,12 @@ theorem ofSet_le_one_iff (h0 : closedAbsConvexHull 𝕜 S ∈ 𝓝 0) (hb : IsBo
   have : IsScalarTower ℝ 𝕜 E := IsScalarTower.restrictScalars ℝ 𝕜 E
   rw [ofSet, dite_eq_left ⟨h0, hb⟩]
   exact gaugeHull_le_one_iff h0 hb
+
+/-- The closed unit ball of `ofSet 𝕜 S` is `closure (absConvexHull 𝕜 S)`. -/
+theorem ofSet_le_one_iff_mem_closure (h0 : closedAbsConvexHull 𝕜 S ∈ 𝓝 0) (hb : IsBounded S)
+    {x : E} : ofSet 𝕜 S x ≤ 1 ↔ x ∈ closure (absConvexHull 𝕜 S) := by
+  rw [← closedAbsConvexHull_eq_closure_absConvexHull]
+  exact ofSet_le_one_iff h0 hb
 
 /-- Every point of `S` lies in the closed unit ball of `ofSet 𝕜 S`. -/
 theorem ofSet_le_one_of_mem (h0 : closedAbsConvexHull 𝕜 S ∈ 𝓝 0) (hb : IsBounded S) {x : E}
@@ -476,6 +483,8 @@ def perturb (V : Set (StrongDual 𝕜 E)) (U : Set E) : EquivNorm 𝕜 E :=
 
 variable {N} {V : Set (StrongDual 𝕜 E)} {U : Set E} {cV cU : ℝ}
 
+theorem perturb_def : N.perturb V U = ofSet 𝕜 (N.perturbSet V U) := rfl
+
 theorem closedAbsConvexHull_perturbSet_mem_nhds (hV : ∀ g ∈ V, N.dual g ≤ cV) :
     closedAbsConvexHull 𝕜 (N.perturbSet V U) ∈ 𝓝 (0 : E) := by
   have hc : 0 < max 1 cV := one_pos.trans_le (le_max_left _ _)
@@ -604,7 +613,7 @@ dual norm of `N.perturb V U`: `(B')° ⊆ closed aconv (B* ∪ V)`. -/
 theorem ofSet_union_le_dual_perturb (hE : IsReflexive 𝕜 E) (hV : ∀ g ∈ V, N.dual g ≤ cV)
     (hU : ∀ u ∈ U, N u ≤ cU) (f : StrongDual 𝕜 E) :
     ofSet 𝕜 ({φ | N.dual φ ≤ 1} ∪ V) f ≤ (N.perturb V U).dual f := by
-  set Q := ofSet 𝕜 ({φ : StrongDual 𝕜 E | N.dual φ ≤ 1} ∪ V) with hQ
+  set Q := ofSet 𝕜 ({φ : StrongDual 𝕜 E | N.dual φ ≤ 1} ∪ V)
   have hgen : ∀ x, ∀ φ ∈ ({φ : StrongDual 𝕜 E | N.dual φ ≤ 1} ∪ V), ‖φ x‖ ≤ Q.predual x := by
     intro x φ hφ
     have h1 := Q.norm_apply_le_dual_mul (NormedSpace.inclusionInDoubleDual 𝕜 E x) φ
