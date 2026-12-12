@@ -12,9 +12,10 @@ dual unit ball, and Hahn–Banach).
 
 * **The first stage** is `Stage1 E m kF = E ⊕₁ ℓ₁({±1}ᵐ ⊕ Fin kF)` (and symmetrically for `F`):
   the atoms `ω` of the first block, of weight `2⁻ᵐ`, form the free summand `L₁({±1}ᵐ)`, and the
-  atoms `j` of the second block are the norming summand. The new pairing (`pairing1`) is
-  `b(x, y) + ∑ⱼ x(j) g_j(y) + ∑ⱼ f_j(x) y(j)`; it is contractive since
-  `‖x‖‖y‖ + ‖x''‖‖y‖ + ‖x‖‖y''‖ ≤ (‖x‖ + ‖x''‖)(‖y‖ + ‖y''‖)`, and the free summands pair to `0`.
+  atoms `j` of the second block are the norming summand. For `x = (x', x'')`, `y = (y', y'')` the
+  new pairing (`pairing1`) is `b(x', y') + ∑ⱼ x''(j) g_j(y') + ∑ⱼ f_j(x') y''(j)`. It is
+  contractive, being at most `‖x'‖‖y'‖ + ‖x''‖‖y'‖ + ‖x'‖‖y''‖ ≤ (‖x'‖ + ‖x''‖)(‖y'‖ + ‖y''‖)`,
+  and the free summands pair to `0` with everything.
 * **The free map** `freeMap : ℓ₂ᵐ → L₁({±1}ᵐ)`, `eᵢ ↦ εᵢ`, has `‖freeMap h‖ = 𝔼|∑ hᵢ εᵢ|`, which
   lies between `‖h‖/√3` and `‖h‖` by Khintchine's inequality, and `‖freeMap e₀‖ = 1`.
 * **Nets.** The annihilating pairs of contractions `ℓ₂ⁿ → E, F` form a compact set (closed and
