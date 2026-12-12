@@ -2,6 +2,7 @@ module
 
 public import NormAttainment.Construction.Reflexive
 public import NormAttainment.Construction.Legal
+public import NormAttainment.Construction.EscapeOp
 
 /-!
 # The operators (Section 2.6 of the draft)
@@ -46,8 +47,8 @@ theorem exists_escapeop (T : Space 𝕜 S →L[𝕜] Space 𝕜 S) :
         (∀ i j, x i j ∈ F₀ 𝕜 S) → (∀ i, ∀ j ∈ (x i).support, l i < lev S.t₀ j) →
         (∀ i, ‖ι 𝕜 S (x i)‖ ≤ 1) → Escaping S v →
         Tendsto (fun i => atomEval 𝕜 S (v i)
-          ((T - c • ContinuousLinearMap.id 𝕜 (Space 𝕜 S)) (ι 𝕜 S (x i)))) atTop (𝓝 0) := by
-  sorry
+          ((T - c • ContinuousLinearMap.id 𝕜 (Space 𝕜 S)) (ι 𝕜 S (x i)))) atTop (𝓝 0) :=
+  exists_tendsto_diag_and_escape S T
 
 /-- **Every operator on `X` is a scalar plus a compact operator.** -/
 theorem isScalarPlusCompact_space : IsScalarPlusCompact 𝕜 (Space 𝕜 S) := by
