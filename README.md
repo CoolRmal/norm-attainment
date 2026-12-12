@@ -25,7 +25,7 @@ reflexive for an infinite-dimensional $X$, are also open questions in the litera
 
 ## The second statement (scalar plus nuclear)
 
-At the maintainers' request the repository also formalizes the main theorem and the
+At the maintainers' request the repository also formalizes the main theorem and two of the three
 supplementary checks of a second unrefereed draft produced with ChatGPT, *A proposed
 construction of a Banach space with the scalar-plus-nuclear property* (12 December 2026).
 [`Challenge.lean`](Challenge.lean) states (`exists_scalar_plus_nuclear`), over $\mathbb R$ and
@@ -36,9 +36,10 @@ property and a constant $C$ such that
   and $\lvert\lambda\rvert+\nu(S)\le C\lVert T\rVert$ ($\nu$ the nuclear norm);
 * the compact, the approximable and the nuclear operators on $X$ coincide;
 * $X$ fails the approximation property;
+* $X$ contains $\ell_1$ isometrically.
 
-and (`exists_scalar_plus_nuclear_real`) that over $\mathbb R$ such a space can moreover contain
-$\ell_1$ isometrically. The existence of an infinite-dimensional space with the first property is
+The draft checks the last two properties for the real space; over $\mathbb C$ they are obtained
+from the real case (the copy of $\ell_1$ after an equivalent renorming). The existence of an infinite-dimensional space with the first property is
 Problem 2 of G. Pisier, *Finite rank projections on Banach spaces and a conjecture of
 Grothendieck*, Proceedings of the ICM (Warsaw 1983), §5; it is described as open in A. Zsák's
 feature on the Argyros–Haydon space (EMS Newsletter, December 2018).
@@ -59,8 +60,9 @@ with only the standard axioms.
   proves the statement from three parts: the space of Section 2 of the draft
   (`Construction/`), reflexivity of the operator space (`OperatorSpace/`) and the renorming
   theorem of Section 3 (`Renorming/`).
-* [`comparator.json`](comparator.json): the Comparator configuration (one target,
-  `NormAttainment.exists_reflexive_space_every_operator_attains_norm`, standard axioms only).
+* [`comparator.json`](comparator.json): the Comparator configuration (two targets,
+  `NormAttainment.exists_reflexive_space_every_operator_attains_norm` and
+  `NormAttainment.exists_scalar_plus_nuclear`, standard axioms only).
 
 ## Checking
 
