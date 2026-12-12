@@ -83,6 +83,28 @@ theorem tendsto_dual_comp_of_isCompactOperator (N : EquivNorm 𝕜 X) {K : X →
 
 namespace Families
 
+theorem norm_add₈_le {E : Type*} [SeminormedAddCommGroup E] (a b c d e f g h : E) :
+    ‖a + b + c + d + e + f + g + h‖ ≤ ‖a‖ + ‖b‖ + ‖c‖ + ‖d‖ + ‖e‖ + ‖f‖ + ‖g‖ + ‖h‖ := by
+  have h1 := norm_add_le (a + b + c + d + e + f + g) h
+  have h2 := norm_add_le (a + b + c + d + e + f) g
+  have h3 := norm_add_le (a + b + c + d + e) f
+  have h4 := norm_add_le (a + b + c + d) e
+  have h5 := norm_add_le (a + b + c) d
+  have h6 := norm_add_le (a + b) c
+  have h7 := norm_add_le a b
+  linarith
+
+theorem Lift.sgn_mul_sgn {γ : ℝ} (hγ : 0 ≤ γ) (ℓ ℓ' : Lift) :
+    ℓ.sgn γ * ℓ'.sgn γ = if ℓ.σ = ℓ'.σ then γ else -γ := by
+  obtain ⟨_, _, _, _, _ | _⟩ := ℓ <;> obtain ⟨_, _, _, _, _ | _⟩ := ℓ' <;>
+    simp [Lift.sgn, Real.mul_self_sqrt hγ]
+
+theorem Lift.abs_coef_le {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (ℓ ℓ' : Lift) :
+    |ℓ.coef γ ℓ'| ≤ 1 := by
+  unfold Lift.coef
+  rw [abs_le]
+  split_ifs <;> constructor <;> linarith
+
 /-! ### Convex combinations with real weights -/
 
 theorem sum_ofReal_mul_const_add {ι : Type*} (t : Finset ι) (w : ι → ℝ)
@@ -405,7 +427,301 @@ theorem compare (hC : Choice θ s ρ δ γ r κ d η ξ) (hz1 : z (ContinuousLin
         (14 * η / ρ + (if ℓ.m = ℓ'.m then 0 else 21 * r / ρ) +
           10 / ρ * (N (K (F.u ℓ.n ℓ.k)) + N (K (F.e ℓ.n ℓ.m ℓ.j)) +
             N.dual ((F.v ℓ'.n ℓ'.k).comp K) + N.dual ((F.e' ℓ'.n ℓ'.m ℓ'.j).comp K))) := by
-  sorry
+  obtain ⟨n, m, k, j, σ⟩ := ℓ
+  obtain ⟨n', m', k', j', σ'⟩ := ℓ'
+  obtain ⟨hact, hk, hj⟩ := hℓ
+  obtain ⟨hact', hk', hj'⟩ := hℓ'
+  dsimp only at hn hact hk hj hact' hk' hj' hp ⊢
+  subst hn
+  obtain ⟨hρ8, hδρ, hsq, hγsq, hr, hγ, hη⟩ := hC.small
+  have hρ := hC.ρ_pos
+  have hδ := hC.δ_pos
+  have hγ0 := hC.γ_pos.le
+  have hη0 := hC.η_pos.le
+  have hr0 := hC.r_pos.le
+  have hsq0 := Real.sqrt_nonneg γ
+  have hδ1 : δ ≤ 1 := by linarith
+  have hρ1 : ρ ≤ 1 := by linarith
+  have hδρ1 : δ * ρ ≤ 1 * 1 := mul_le_mul hδ1 hρ1 hρ.le zero_le_one
+  have hsq1 : Real.sqrt γ ≤ 1 / 1000 := by linarith
+  have hγ1 : γ ≤ 1 / 2 := by linarith
+  have hkR := F.Ra_subset _ _ hk
+  have hkR' := F.Ra_subset _ _ hk'
+  have hu := F.norm_u_le hkR
+  have hv' := F.dual_v_le hkR'
+  have he := F.norm_e _ _ _ hj
+  have he' := F.dual_e' _ _ _ hj'
+  have hqb := (P.rep_isParam n m).bounds
+  have hqb' := (P.rep_isParam n m').bounds
+  have hc' := Param.norm_c_le_two (P.rep_isParam n m')
+  have hβ' := P.norm_β_le_two hC hact'
+  have key : ∀ (φ : StrongDual 𝕜 X) (y : X) {a b : ℝ}, N.dual φ ≤ a → N y ≤ b →
+      ‖φ y‖ ≤ a * b := fun φ y a b ha hb => (N.norm_apply_le_dual_mul φ y).trans
+    (mul_le_mul ha hb (N.nonneg _) ((N.dual.nonneg _).trans ha))
+  set T := c • ContinuousLinearMap.id 𝕜 X + K with hTdef
+  have hzT : z T = c := by
+    rw [hTdef, map_add, map_smul, hz1, hzK K hK, smul_eq_mul, mul_one, add_zero]
+  have hTy : ∀ y, N (T y) ≤ 2 * N y := fun y =>
+    (N.le_opNorm T y).trans (mul_le_mul_of_nonneg_right hT (N.nonneg _))
+  -- abbreviations
+  obtain ⟨κ₀, hκ₀⟩ : ∃ κ₀ : ℝ, κ₀ = Lift.coef γ ⟨n, m, k, j, σ⟩ ⟨n, m', k', j', σ'⟩ :=
+    ⟨_, rfl⟩
+  rw [← hκ₀]
+  have hκabs : ‖((κ₀ : ℝ) : 𝕜)‖ ≤ 1 := by
+    rw [RCLike.norm_ofReal, hκ₀]
+    exact Lift.abs_coef_le hγ0 (by linarith) _ _
+  obtain ⟨s₁, hs₁⟩ : ∃ s₁ : 𝕜, s₁ = ((Lift.sgn γ ⟨n, m, k, j, σ⟩ : ℝ) : 𝕜) := ⟨_, rfl⟩
+  obtain ⟨s₂, hs₂⟩ : ∃ s₂ : 𝕜, s₂ = ((Lift.sgn γ ⟨n, m', k', j', σ'⟩ : ℝ) : 𝕜) := ⟨_, rfl⟩
+  have hns₁ : ‖s₁‖ ≤ 1 / 1000 := by rw [hs₁, Lift.norm_sgn]; linarith
+  have hns₂ : ‖s₂‖ ≤ 1 / 1000 := by rw [hs₂, Lift.norm_sgn]; linarith
+  obtain ⟨ε, hεdef⟩ : ∃ ε : ℝ, ε = if m = m' then 0 else r := ⟨_, rfl⟩
+  have hε0 : 0 ≤ ε := by rw [hεdef]; split_ifs <;> linarith
+  obtain ⟨E9, hE9⟩ : ∃ E9 : 𝕜, E9 = (P.rep n m').f (T (P.rep n m).x) +
+      (κ₀ : 𝕜) * (P.rep n m').c * c - (p.f (T p.x) + (κ₀ : 𝕜) * p.c * c) := ⟨_, rfl⟩
+  -- the bounds depending on whether the two cells coincide
+  have hεb : ‖(P.rep n m').f (F.u n k)‖ ≤ η + 2 * ε ∧
+      ‖(P.rep n m').f (F.e n m j)‖ ≤ η + 3 * ε ∧
+      ‖F.v n k' (P.rep n m).x‖ ≤ η + 2 * ε ∧ ‖F.e' n m' j' (P.rep n m).x‖ ≤ η + 3 * ε ∧
+      ‖E9‖ ≤ 6 * ε := by
+    by_cases hm : m = m'
+    · subst m'
+      rw [ite_eq_left rfl] at hεdef
+      subst ε
+      refine ⟨by simpa using F.rep_f_u n m k hk, by simpa using (F.code_rep n m j hj).2,
+        by simpa using F.v_rep_x n m k' hk', by simpa using (F.code_rep n m j' hj').1, ?_⟩
+      rw [hE9]
+      rcases hp with rfl | rfl <;> simp
+    · rw [ite_eq_right hm] at hεdef
+      subst ε
+      obtain ⟨hx, hf, hc₀⟩ := P.rep_sub_base hact
+      obtain ⟨hx', hf', hc₀'⟩ := P.rep_sub_base hact'
+      refine ⟨?_, ?_, ?_, ?_, ?_⟩
+      · have h1 := F.base_f_u n k hkR n le_rfl
+        have h2 := key ((P.rep n m').f - (P.base n).f) (F.u n k) hf'.le hu
+        have h3 : (P.rep n m').f (F.u n k) =
+            (P.base n).f (F.u n k) + ((P.rep n m').f - (P.base n).f) (F.u n k) := by
+          rw [sub_apply]
+          ring
+        rw [h3]
+        exact (norm_add_le _ _).trans (by linarith)
+      · have h1 := (F.code_base n m j hj).2
+        have h2 := key ((P.rep n m').f - (P.base n).f) (F.e n m j) hf'.le he
+        have h3 : (P.rep n m').f (F.e n m j) =
+            (P.base n).f (F.e n m j) + ((P.rep n m').f - (P.base n).f) (F.e n m j) := by
+          rw [sub_apply]
+          ring
+        rw [h3]
+        exact (norm_add_le _ _).trans (by linarith)
+      · have h1 := F.v_base_x n k' hkR' n le_rfl
+        have h2 := key (F.v n k') ((P.rep n m).x - (P.base n).x) hv' hx.le
+        have h3 : F.v n k' (P.rep n m).x =
+            F.v n k' (P.base n).x + F.v n k' ((P.rep n m).x - (P.base n).x) := by
+          rw [map_sub]
+          ring
+        rw [h3]
+        exact (norm_add_le _ _).trans (by linarith)
+      · have h1 := (F.code_base n m' j' hj').1
+        have h2 := key (F.e' n m' j') ((P.rep n m).x - (P.base n).x) he' hx.le
+        have h3 : F.e' n m' j' (P.rep n m).x =
+            F.e' n m' j' (P.base n).x + F.e' n m' j' ((P.rep n m).x - (P.base n).x) := by
+          rw [map_sub]
+          ring
+        rw [h3]
+        exact (norm_add_le _ _).trans (by linarith)
+      · rw [hE9]
+        rcases hp with rfl | rfl
+        · have hff : N.dual ((P.rep n m').f - (P.rep n m).f) ≤ 2 * r := by
+            have heq : (P.rep n m').f - (P.rep n m).f =
+                ((P.rep n m').f - (P.base n).f) - ((P.rep n m).f - (P.base n).f) := by abel
+            rw [heq]
+            exact (map_sub_le_add _ _ _).trans (by linarith)
+          have hcc : ‖(P.rep n m').c - (P.rep n m).c‖ ≤ 2 * r := by
+            have heq : (P.rep n m').c - (P.rep n m).c =
+                ((P.rep n m').c - (P.base n).c) - ((P.rep n m).c - (P.base n).c) := by abel
+            rw [heq]
+            exact (norm_sub_le _ _).trans (by linarith)
+          have h1 := key _ (T (P.rep n m).x) hff ((hTy _).trans
+            (by linarith [hqb.1] : 2 * N (P.rep n m).x ≤ 2 * 1))
+          have heq : (P.rep n m').f (T (P.rep n m).x) + (κ₀ : 𝕜) * (P.rep n m').c * c -
+              ((P.rep n m).f (T (P.rep n m).x) + (κ₀ : 𝕜) * (P.rep n m).c * c) =
+              ((P.rep n m').f - (P.rep n m).f) (T (P.rep n m).x) +
+                (κ₀ : 𝕜) * c * ((P.rep n m').c - (P.rep n m).c) := by
+            rw [sub_apply]
+            ring
+          have h2 : ‖(κ₀ : 𝕜) * c * ((P.rep n m').c - (P.rep n m).c)‖ ≤ 1 * 1 * (2 * r) := by
+            rw [norm_mul, norm_mul]
+            exact mul_le_mul (mul_le_mul hκabs hc (norm_nonneg _) zero_le_one) hcc
+              (norm_nonneg _) (by norm_num)
+          rw [heq]
+          refine (norm_add_le _ _).trans ?_
+          linarith
+        · have hxx : N ((P.rep n m).x - (P.rep n m').x) ≤ 2 * r := by
+            have heq : (P.rep n m).x - (P.rep n m').x =
+                ((P.rep n m).x - (P.base n).x) - ((P.rep n m').x - (P.base n).x) := by abel
+            rw [heq]
+            exact (map_sub_le_add _ _ _).trans (by linarith)
+          have heq : (P.rep n m').f (T (P.rep n m).x) + (κ₀ : 𝕜) * (P.rep n m').c * c -
+              ((P.rep n m').f (T (P.rep n m').x) + (κ₀ : 𝕜) * (P.rep n m').c * c) =
+              (P.rep n m').f (T ((P.rep n m).x - (P.rep n m').x)) := by
+            rw [map_sub, map_sub]
+            ring
+          rw [heq]
+          have h1 := key _ _ hqb'.2.1 ((hTy _).trans
+            (by linarith : 2 * N ((P.rep n m).x - (P.rep n m').x) ≤ 2 * (2 * r)))
+          linarith
+  -- the compact part
+  obtain ⟨Ek, hEk⟩ : ∃ Ek : 𝕜, Ek =
+      ((P.rep n m').f + P.β γ n m' • F.v n k' + (s₂ * (P.rep n m').c) • F.e' n m' j')
+        (K (F.u n k)) +
+      s₁ * ((P.rep n m').f + P.β γ n m' • F.v n k' + (s₂ * (P.rep n m').c) • F.e' n m' j')
+        (K (F.e n m j)) +
+      P.β γ n m' * ((F.v n k').comp K) (P.rep n m).x +
+      s₂ * (P.rep n m').c * ((F.e' n m' j').comp K) (P.rep n m).x := ⟨_, rfl⟩
+  have hg' : N.dual ((P.rep n m').f + P.β γ n m' • F.v n k' +
+      (s₂ * (P.rep n m').c) • F.e' n m' j') ≤ 3 := by
+    have h1 := F.dual_rep_add_β_le hact' hkR' γ
+    have h2 := P.norm_β_sub_one_le_of_choice hC hact'
+    have h3 : N.dual ((s₂ * (P.rep n m').c) • F.e' n m' j') ≤ 1 / 1000 * 2 * 3 := by
+      rw [map_smul_eq_mul, norm_mul]
+      exact mul_le_mul (mul_le_mul hns₂ hc' (norm_nonneg _) (by norm_num)) he' (N.dual.nonneg _)
+        (by norm_num)
+    have h4 := map_add_le_add N.dual ((P.rep n m').f + P.β γ n m' • F.v n k')
+      ((s₂ * (P.rep n m').c) • F.e' n m' j')
+    have h5 : r ≤ 1 / 1000 := by nlinarith
+    linarith
+  have hEkb : ‖Ek‖ ≤ 3 * N (K (F.u n k)) + 3 * N (K (F.e n m j)) +
+      2 * N.dual ((F.v n k').comp K) + 2 * N.dual ((F.e' n m' j').comp K) := by
+    have h1 := key _ (K (F.u n k)) hg' le_rfl
+    have h2 : ‖s₁ * ((P.rep n m').f + P.β γ n m' • F.v n k' +
+        (s₂ * (P.rep n m').c) • F.e' n m' j') (K (F.e n m j))‖ ≤ 1 * (3 * N (K (F.e n m j))) := by
+      rw [norm_mul]
+      exact mul_le_mul (by linarith) (key _ _ hg' le_rfl) (norm_nonneg _) zero_le_one
+    have h3 : ‖P.β γ n m' * ((F.v n k').comp K) (P.rep n m).x‖ ≤
+        2 * (N.dual ((F.v n k').comp K) * 1) := by
+      rw [norm_mul]
+      exact mul_le_mul hβ' (key _ _ le_rfl hqb.1) (norm_nonneg _) zero_le_two
+    have h4 : ‖s₂ * (P.rep n m').c * ((F.e' n m' j').comp K) (P.rep n m).x‖ ≤
+        1 * 2 * (N.dual ((F.e' n m' j').comp K) * 1) := by
+      rw [norm_mul, norm_mul]
+      exact mul_le_mul (mul_le_mul (by linarith) hc' (norm_nonneg _) zero_le_one)
+        (key _ _ le_rfl hqb.1) (norm_nonneg _) (by norm_num)
+    rw [hEk]
+    refine (norm_add_le _ _).trans ((add_le_add norm_add₃_le le_rfl).trans ?_)
+    linarith
+  -- the primal part
+  obtain ⟨Ep, hEp⟩ : ∃ Ep : 𝕜, Ep =
+      ((P.rep n m').f + P.β γ n m' • F.v n k' + (s₂ * (P.rep n m').c) • F.e' n m' j')
+        ((P.rep n m).x + F.u n k + s₁ • F.e n m j) -
+      (P.rep n m').f (P.rep n m).x - (κ₀ : 𝕜) * (P.rep n m').c := ⟨_, rfl⟩
+  have hκdec : (κ₀ : 𝕜) * (P.rep n m').c =
+      (if k = k' then ((1 - γ : ℝ) : 𝕜) * (P.rep n m').c else 0) +
+        (if m = m' ∧ j = j' then s₁ * s₂ * (P.rep n m').c else 0) := by
+    have hss := Lift.sgn_mul_sgn hγ0 ⟨n, m, k, j, σ⟩ ⟨n, m', k', j', σ'⟩
+    dsimp only at hss
+    rw [hκ₀, hs₁, hs₂, ← RCLike.ofReal_mul, hss]
+    simp only [Lift.coef]
+    split_ifs <;> push_cast <;> ring
+  have hEpdec : Ep = (P.rep n m').f (F.u n k) + s₁ * (P.rep n m').f (F.e n m j) +
+      P.β γ n m' * F.v n k' (P.rep n m).x +
+      (P.β γ n m' * F.v n k' (F.u n k) -
+        (if k = k' then ((1 - γ : ℝ) : 𝕜) * (P.rep n m').c else 0)) +
+      s₁ * (P.β γ n m' * F.v n k' (F.e n m j)) +
+      s₂ * (P.rep n m').c * F.e' n m' j' (P.rep n m).x +
+      s₂ * (P.rep n m').c * F.e' n m' j' (F.u n k) +
+      (s₁ * s₂ * (P.rep n m').c * F.e' n m' j' (F.e n m j) -
+        (if m = m' ∧ j = j' then s₁ * s₂ * (P.rep n m').c else 0)) := by
+    rw [hEp, hκdec]
+    simp only [add_apply, smul_apply, map_add, map_smul, smul_eq_mul]
+    ring
+  have hD2 : ‖s₁ * (P.rep n m').f (F.e n m j)‖ ≤ 1 * (η + 3 * ε) := by
+    rw [norm_mul]
+    exact mul_le_mul (by linarith) hεb.2.1 (norm_nonneg _) zero_le_one
+  have hD3 : ‖P.β γ n m' * F.v n k' (P.rep n m).x‖ ≤ 2 * (η + 2 * ε) := by
+    rw [norm_mul]
+    exact mul_le_mul hβ' hεb.2.2.1 (norm_nonneg _) zero_le_two
+  have hD4 : ‖P.β γ n m' * F.v n k' (F.u n k) -
+      (if k = k' then ((1 - γ : ℝ) : 𝕜) * (P.rep n m').c else 0)‖ ≤ 2 * η := by
+    by_cases hkk : k = k'
+    · subst k'
+      rw [ite_eq_left rfl, ← P.β_mul_base_c hρ γ hact', ← mul_sub, norm_mul]
+      exact mul_le_mul hβ' (F.v_u_diag n k hkR) (norm_nonneg _) zero_le_two
+    · rw [ite_eq_right hkk, sub_zero, norm_mul]
+      exact mul_le_mul hβ' (F.v_u_ne n k hkR n k' hkR' (by simpa using hkk)) (norm_nonneg _)
+        zero_le_two
+  have hD5 : ‖s₁ * (P.β γ n m' * F.v n k' (F.e n m j))‖ ≤ 1 * (2 * η) := by
+    rw [norm_mul, norm_mul]
+    exact mul_le_mul (by linarith) (mul_le_mul hβ' (F.code_res n m j hj k' hkR').2
+      (norm_nonneg _) zero_le_two) (by positivity) zero_le_one
+  have hD6 : ‖s₂ * (P.rep n m').c * F.e' n m' j' (P.rep n m).x‖ ≤ 1 * 2 * (η + 3 * ε) := by
+    rw [norm_mul, norm_mul]
+    exact mul_le_mul (mul_le_mul (by linarith) hc' (norm_nonneg _) zero_le_one) hεb.2.2.2.1
+      (norm_nonneg _) (by norm_num)
+  have hD7 : ‖s₂ * (P.rep n m').c * F.e' n m' j' (F.u n k)‖ ≤ 1 * 2 * η := by
+    rw [norm_mul, norm_mul]
+    exact mul_le_mul (mul_le_mul (by linarith) hc' (norm_nonneg _) zero_le_one)
+      (F.code_res n m' j' hj' k hkR).1 (norm_nonneg _) (by norm_num)
+  have hD8 : ‖s₁ * s₂ * (P.rep n m').c * F.e' n m' j' (F.e n m j) -
+      (if m = m' ∧ j = j' then s₁ * s₂ * (P.rep n m').c else 0)‖ ≤ 1 * 1 * 2 * η := by
+    by_cases hmj : m = m' ∧ j = j'
+    · rw [ite_eq_left hmj]
+      obtain ⟨rfl, rfl⟩ := hmj
+      rw [F.e'_e _ _ _ hj, mul_one, sub_self, norm_zero]
+      positivity
+    · rw [ite_eq_right hmj, sub_zero, norm_mul, norm_mul, norm_mul]
+      have hne : (n, m, j) ≠ (n, m', j') := by
+        intro h
+        simp only [Prod.mk.injEq] at h
+        exact hmj ⟨h.2.1, h.2.2⟩
+      exact mul_le_mul (mul_le_mul (mul_le_mul (by linarith) (by linarith) (norm_nonneg _)
+        zero_le_one) hc' (norm_nonneg _) (by norm_num)) (F.e'_e_ne n m j hj n m' j' hj' hne)
+        (norm_nonneg _) (by norm_num)
+  have hEpb : ‖Ep‖ ≤ 14 * η + 15 * ε := by
+    rw [hEpdec]
+    refine (norm_add₈_le _ _ _ _ _ _ _ _).trans ?_
+    linarith [hεb.1]
+  -- assembly
+  have hA0 : 0 ≤ Param.A N δ (P.rep n m) := by
+    linarith [(Param.A_mem hδ.le hqb.1 hqb.2.1).1]
+  have hA0' : 0 ≤ Param.A N δ (P.rep n m') := by
+    linarith [(Param.A_mem hδ.le hqb'.1 hqb'.2.1).1]
+  calc _ = ‖((Param.A N δ (P.rep n m) * Param.A N δ (P.rep n m') : ℝ) : 𝕜) *
+        (c * Ep + Ek + E9)‖ := by
+        congr 1
+        rw [hEp, hEk, hE9, Param.W_apply, hzT, hs₁, hs₂]
+        simp only [Families.G, Families.Y, hTdef, add_apply, smul_apply,
+          ContinuousLinearMap.id_apply, map_add, map_smul, smul_eq_mul,
+          ContinuousLinearMap.comp_apply]
+        push_cast
+        ring
+    _ ≤ _ := by
+        rw [norm_mul, RCLike.norm_ofReal, abs_of_nonneg (mul_nonneg hA0 hA0')]
+        refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg hA0 hA0')
+        have h1 : ‖c * Ep‖ ≤ 14 * η + 15 * ε := by
+          rw [norm_mul]
+          exact (mul_le_of_le_one_left (norm_nonneg _) hc).trans hEpb
+        have h2 : 14 * η ≤ 14 * η / ρ := by
+          rw [le_div_iff₀ hρ]
+          exact mul_le_of_le_one_right (by positivity) hρ1
+        have h3 : 21 * ε ≤ if m = m' then 0 else 21 * r / ρ := by
+          rw [hεdef]
+          split_ifs
+          · simp
+          · rw [le_div_iff₀ hρ]
+            exact mul_le_of_le_one_right (by positivity) hρ1
+        have hKs : 0 ≤ N (K (F.u n k)) + N (K (F.e n m j)) +
+            N.dual ((F.v n k').comp K) + N.dual ((F.e' n m' j').comp K) :=
+          add_nonneg (add_nonneg (add_nonneg (N.nonneg _) (N.nonneg _)) (N.dual.nonneg _))
+            (N.dual.nonneg _)
+        have h4 : 3 ≤ 10 / ρ := by
+          rw [le_div_iff₀ hρ]
+          linarith
+        have h5 := mul_le_mul_of_nonneg_right h4 hKs
+        have h6 := N.nonneg (K (F.u n k))
+        have h7 := N.nonneg (K (F.e n m j))
+        have h8 := N.dual.nonneg ((F.v n k').comp K)
+        have h9 := N.dual.nonneg ((F.e' n m' j').comp K)
+        refine norm_add₃_le.trans ?_
+        linarith [hεb.2.2.2.2]
 
 end Families
 
