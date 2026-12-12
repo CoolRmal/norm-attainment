@@ -102,7 +102,7 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
   initial families in the unit balls, coordinate projections bounded, separability, infinite
   dimension.
 * [x] C5 basic estimates: (low:q), (low:C), (low:full), (low:four).
-* [~] C6 Lemma `low:escape` and reflexivity of `X`.
+* [x] C6 Lemma `low:escape` and reflexivity of `X`.
 * [~] C7 the selection (low:select) and Lemma `low:one`.
 * [~] C8 the signed sums (low:ind).
 * [x] C9 operators: (low:legal), the scalar `λ`, (low:escapeop), `T - λ I` compact (from C6, C8).
@@ -210,3 +210,9 @@ approximation property). Blueprint and decomposition: to be written on `wt/nucle
   and `b < 1/10` turn out to be unused in R5) and `wt/families` (absolute Mazur lemma in
   `C(B_{X*})`, region and cell recursion). Open for Theorem 1: (low:one) and (low:ind)
   (`wt/blocks`), the escape decomposition (`wt/escape`), `Exclude.lean` (`wt/exclude`).
+* 2026-12-12: merged `wt/escape`: the escape decomposition (Lemma (low:escape), second part) in
+  `Construction/Escape*.lean`, with a deterministic choice (the child with the largest `|g(y)|`,
+  footprints pairwise disjoint at each level) in place of the draft's random choice of one
+  constituent per entry. `isReflexive_space`, `exists_escape_decomposition` and both UKK norms now
+  use only the standard axioms. Open for Theorem 1: (low:one), (low:ind) (`wt/blocks`) and
+  `Exclude.lean` (`wt/exclude`).
