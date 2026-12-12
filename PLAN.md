@@ -68,23 +68,23 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
 
 ## Part R: the renorming (`Renorming/`, Section 3)
 
-* [ ] R1 `Renorming/MeanErgodic.lean`: mean ergodic theorem for contractions of a reflexive
+* [x] R1 `Renorming/MeanErgodic.lean`: mean ergodic theorem for contractions of a reflexive
   space (Cesàro means converge strongly to a projection onto the fixed vectors); consequence: if
   `T = λ I + K` and `‖T‖ = |λ|` for some equivalent norm, then `T` has an eigenvector for `λ`
   (`z(A_n) = 1`, `z(P) = 1`), so `T` attains its norm. Also `|λ| ≤ ‖T‖` (normalized weakly null
   sequence).
-* [ ] R2 `Renorming/Norms.lean`: the complete metric space of equivalent norms with
+* [x] R2 `Renorming/Norms.lean`: the complete metric space of equivalent norms with
   `d(N, M) = sup |log (N x / M x)|`, dual norms, Baire.
-* [ ] R3 `Renorming/Generic.lean`: norms `N` with `N` and `N*` uniformly Kadec–Klee and with the
+* [x] R3 `Renorming/Generic.lean`: norms `N` with `N` and `N*` uniformly Kadec–Klee and with the
   rotundity condition (renorm:rot) contain a dense `G_δ`.
-* [ ] R4 `Renorming/Bad.lean`: the bad sets (renorm:class)–(renorm:bad); a norm outside the
+* [x] R4 `Renorming/Bad.lean`: the bad sets (renorm:class)–(renorm:bad); a norm outside the
   closures of all bad sets for `b = 1/j`, `a₀ = 1/k`, with `N*` uniformly Kadec–Klee, makes every
   operator attain its norm (with R1 for `|λ| = ‖T‖`).
-* [ ] R5 `Renorming/Perturb/*.lean`: every bad set is nowhere dense (local test, the drop
+* [~] R5 `Renorming/Perturb/*.lean`: every bad set is nowhere dense (local test, the drop
   (renorm:drop), regions and cells, the finite families via Mazur's lemma, the new unit ball,
   the gain (renorm:gain), and the exclusion of large evaluations). This is the heart of
   Section 3.
-* [ ] R6 `Renorming/Main.lean`: Baire category and the renormed type.
+* [x] R6 `Renorming/Main.lean`: Baire category and the renormed type.
 
 ## Part C: the space of Section 2 (`Construction/`)
 
@@ -135,3 +135,12 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
   extension and Riesz–Markov–Kakutani, imaginary part from `-iK`), `Approx` (step 4, countable
   Borel partitions) and `Reflexive`. `Basic/RieszC.lean`: functionals on `C(K, ℝ)` as differences
   of finite measures, and `weakTendsto_zero_of_tendsto_pointwise`. Standard axioms only.
+* 2026-12-12: Part R merged (`wt/renorm`): `EquivNorm` API (metric, completeness, Baire, dual
+  and operator norms, predual for reflexive spaces), mean ergodic theorem and the case
+  `‖T‖_N = |λ|`, generic preliminary properties (`exists_generic`), bad norms (`IsBadFor`,
+  `IsBad`) and `isAttaining_of_forall_not_isBad`, a compact injective `J : X → ℓ²`, and the
+  Baire argument; `exists_renorming_attaining` is proved from the single interface
+  `exists_near_not_isBad` (R5, `Renorming/Perturb/Statement.lean`). Notes: weak-star convergence
+  in (renorm:bad); the preliminary norm is taken at distance `< log 2` from the given norm, which
+  gives the factor 2 used with the thresholds `4` and `b` of (renorm:sep). R5 in progress on
+  `wt/perturb` (blueprint and skeleton), gauge toolbox on `wt/gauge`.
