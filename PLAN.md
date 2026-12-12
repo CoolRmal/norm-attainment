@@ -1,0 +1,115 @@
+# Plan of the formalization
+
+This file is the working blueprint. It lists the parts of the development, their interfaces and
+their state. Section and equation names refer to the draft *An infinite-dimensional Banach space
+on which every bounded operator attains its norm* (12 December 2026): Section 2 ("A
+construction with both Szlenk indices equal to omega", Theorem `low:main`), Section 3
+("Renorming and attainment", Theorem `renorm:th`). Section 4 (scalar-plus-nuclear) is not
+needed.
+
+Status marks: `[ ]` open, `[~]` in progress, `[x]` proved without `sorry` and with only the
+standard axioms.
+
+## Architecture
+
+`NormAttainment/Main.lean` proves the target from three interface theorems (proved, given them):
+
+| Interface | File | Content |
+| --- | --- | --- |
+| `exists_concrete_space` | `Construction/Main.lean` | the space of Section 2: complete, separable, infinite-dimensional, reflexive, scalar plus compact, the tensor `z`, and equivalent uniformly Kadec–Klee norms on `X` (weak) and `X*` (weak-star) |
+| `isReflexive_opSpace` | `OperatorSpace/Reflexive.lean` | `X` separable reflexive, scalar plus compact, with `z` ⟹ `𝓛(X)` reflexive |
+| `exists_renorming_attaining` | `Renorming/Main.lean` | under the hypotheses of Section 3, an equivalent norm making every operator attain its norm |
+
+and three transfer lemmas in `Basic/Transfer.lean`.
+
+`Defs.lean` fixes the shared notions: `IsReflexive`, `WeakTendsto`, `WeakStarTendsto`, `ev`
+(the elementary tensor `x ⊗ f` as the functional `T ↦ f (T x)` on `𝓛(X)`), `projTensor` (their
+closed span in `𝓛(X)*`, a copy of `X ⊗̂_π X*`), `HasScalarTrace`, `IsScalarPlusCompact`,
+`IsUKK`, `HasEquivUKKNorm`.
+
+## Part B: basic functional analysis (`Basic/`)
+
+* [ ] `Basic/Transfer.lean`: reflexivity and scalar-plus-compact along `X ≃L[𝕜] Y`; uniqueness of
+  `T = c I + K` in infinite dimension (the identity is not compact, `FiniteDimensional` from a
+  compact closed ball).
+* [ ] `Basic/Weak.lean`: the shared statements on weak convergence (uniqueness, lower
+  semicontinuity of the norm, compact operators send weakly convergent sequences to norm
+  convergent ones, weak-star = weak on duals of reflexive spaces, subsequence extraction in
+  separable reflexive spaces and in duals of separable spaces, separability of the dual, duals of
+  reflexive spaces, normalized weakly null sequences, Mazur's lemma, weak compactness of the
+  ball).
+
+## Part A: reflexivity of `𝓛(X)` (`OperatorSpace/`)
+
+Deviation from the draft: the draft shows that `X ⊗̂_π X*` is reflexive with Eberlein–Šmulian and
+Krein's theorem. Here we prove that **every functional on `𝓛(X)` lies in `projTensor 𝕜 X`**,
+which gives reflexivity of `𝓛(X)` directly:
+
+1. (Dual pairing) For reflexive `X`, every `Ψ ∈ 𝓛(X)**` agrees on all `ev x f` with `J(T)` for
+   one operator `T` (the bounded bilinear form `(x, f) ↦ Ψ (ev x f)` and reflexivity of `X`).
+   Hence `projTensor 𝕜 X = ⊤` implies `IsReflexive 𝕜 (X →L[𝕜] X)`.
+2. (Splitting) With `z` from `HasScalarTrace`, every `φ ∈ 𝓛(X)*` is `φ(I) z + χ`, where
+   `χ T = φ (T - z(T) I)` only depends on the compact part of `T`.
+3. (Riesz) Let `Ω = B_X × B_{X*} × {±1}` with the weak, weak-star and discrete topologies: a
+   compact Hausdorff space. For compact `K`, `(x, f, s) ↦ s · Re f (K x)` is continuous on `Ω` and
+   its sup norm is `‖K‖`. A Hahn–Banach extension of `φ ∘ (K ↦ that function)` with norm `‖φ‖`
+   and the value `‖φ‖` on the constant `1` is a positive functional on `C(Ω, ℝ)`; the
+   Riesz–Markov–Kakutani theorem (`RealRMK`) gives a finite measure `ν` with
+   `φ K = ∫ s · f (K x) dν` for compact `K` (complex case: recover `φ` from its real part).
+4. (Integral of tensors) For every finite Borel measure `ν` on `Ω` the functional
+   `w T = ∫ s · f (T x) dν` is bounded and lies in `projTensor 𝕜 X`: closed balls are weakly
+   closed, so `B_X` and `B_{X*}` have countable Borel partitions into pieces of norm diameter
+   `≤ ε` (separability of `X` and `X*`), and replacing `(x, f)` by fixed points of the pieces
+   changes `w` by at most `2 ε ν(Ω)` in norm; the replaced functional is an absolutely
+   convergent series of `ev`'s. Then `χ = w - w(I) z ∈ projTensor`.
+
+The C(K) representation of step 3 is also needed in Part R (bounded pointwise-null sequences in
+`C(K)` are weakly null); it lives in `Basic/RieszC.lean`.
+
+## Part R: the renorming (`Renorming/`, Section 3)
+
+* [ ] R1 `Renorming/MeanErgodic.lean`: mean ergodic theorem for contractions of a reflexive
+  space (Cesàro means converge strongly to a projection onto the fixed vectors); consequence: if
+  `T = λ I + K` and `‖T‖ = |λ|` for some equivalent norm, then `T` has an eigenvector for `λ`
+  (`z(A_n) = 1`, `z(P) = 1`), so `T` attains its norm. Also `|λ| ≤ ‖T‖` (normalized weakly null
+  sequence).
+* [ ] R2 `Renorming/Norms.lean`: the complete metric space of equivalent norms with
+  `d(N, M) = sup |log (N x / M x)|`, dual norms, Baire.
+* [ ] R3 `Renorming/Generic.lean`: norms `N` with `N` and `N*` uniformly Kadec–Klee and with the
+  rotundity condition (renorm:rot) contain a dense `G_δ`.
+* [ ] R4 `Renorming/Bad.lean`: the bad sets (renorm:class)–(renorm:bad); a norm outside the
+  closures of all bad sets for `b = 1/j`, `a₀ = 1/k`, with `N*` uniformly Kadec–Klee, makes every
+  operator attain its norm (with R1 for `|λ| = ‖T‖`).
+* [ ] R5 `Renorming/Perturb/*.lean`: every bad set is nowhere dense (local test, the drop
+  (renorm:drop), regions and cells, the finite families via Mazur's lemma, the new unit ball,
+  the gain (renorm:gain), and the exclusion of large evaluations). This is the heart of
+  Section 3.
+* [ ] R6 `Renorming/Main.lean`: Baire category and the renormed type.
+
+## Part C: the space of Section 2 (`Construction/`)
+
+* [ ] C1 parameters: labels, `ε_n, p_n, D_n, τ_n, d_n`, root and block label sets with
+  (low:grow), `b_L, s_L, t_L`, the countable subfield `F₀`.
+* [ ] C2 initial data (`Construction/Walsh*.lean`): levels `J_t` of size `4^t`; Sylvester
+  Hadamard matrices, a column permutation with small row correlations on both column sets
+  (counting with the central binomial coefficient and a Rademacher tail bound), column signs for
+  the cross-level correlations; the vectors `u_{ti}`, functionals `v_{ti}`, `|v(u)| ≤ 1` on the
+  initial data and the identity (low:walsh).
+* [ ] C3 atoms: the record operation (codes on formal prefixes, defined before atoms), the
+  additional operation (low:group) with (low:left), assigned intervals and footprints, deletions.
+* [ ] C4 the norm `‖x‖ = sup_{v ∈ V} |v x|` on finitely supported vectors and the completion `X`;
+  initial families in the unit balls, coordinate projections bounded, separability, infinite
+  dimension.
+* [ ] C5 basic estimates: (low:q), (low:C), (low:full), (low:four).
+* [ ] C6 Lemma `low:escape` and reflexivity of `X`.
+* [ ] C7 the selection (low:select) and Lemma `low:one`.
+* [ ] C8 the signed sums (low:ind).
+* [ ] C9 operators: (low:legal), the scalar `λ`, (low:escapeop), `T - λ I` compact.
+* [ ] C10 the tensor `z = lim z_t`.
+* [ ] C11 the upper estimate (low:upper) and the two uniformly Kadec–Klee norms.
+* [ ] C12 `Construction/Main.lean`: assembly.
+
+## Log
+
+* 2026-12-12: repository created; statement fixed in `Challenge.lean`; assembly of the main
+  theorem from the three interfaces proved in `NormAttainment/Main.lean`.
