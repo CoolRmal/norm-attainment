@@ -112,6 +112,9 @@ theorem eq_zero_iff {x : E} : N x = 0 ↔ x = 0 := by
 theorem pos_of_ne_zero {x : E} (hx : x ≠ 0) : 0 < N x :=
   lt_of_le_of_ne (N.nonneg x) (fun h => hx (N.eq_zero_iff.1 h.symm))
 
+theorem apply_ofReal_smul {r : ℝ} (hr : 0 ≤ r) (x : E) : N ((r : 𝕜) • x) = r * N x := by
+  rw [map_smul_eq_mul, RCLike.norm_ofReal, abs_of_nonneg hr]
+
 theorem map_sub_rev (x y : E) : N (x - y) = N (y - x) := by
   rw [← map_neg_eq_map N, neg_sub]
 
