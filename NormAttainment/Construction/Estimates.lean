@@ -27,13 +27,179 @@ namespace NormAttainment.Construction
 
 variable {𝕜 : Type*} [RCLike 𝕜] (S : Setup)
 
+/-- `F₀` is dense in `𝕜` (it contains `ℚ` and `i`). -/
+theorem dense_F₀ : Dense (F₀ 𝕜 S : Set 𝕜) := by
+  rw [Metric.dense_iff]
+  intro z r hr
+  obtain ⟨q₁, h₁, h₁'⟩ := exists_rat_btwn (show RCLike.re z - r / 4 < RCLike.re z + r / 4 by
+    linarith)
+  obtain ⟨q₂, h₂, h₂'⟩ := exists_rat_btwn (show RCLike.im z - r / 4 < RCLike.im z + r / 4 by
+    linarith)
+  refine ⟨(q₁ : 𝕜) + (q₂ : 𝕜) * RCLike.I, ?_, add_mem (ratCast_mem_F₀ S q₁)
+    (mul_mem (ratCast_mem_F₀ S q₂) (I_mem_F₀ S))⟩
+  rw [Metric.mem_ball, dist_comm, dist_eq_norm]
+  have hz : z - ((q₁ : 𝕜) + (q₂ : 𝕜) * RCLike.I) =
+      ((RCLike.re z - q₁ : ℝ) : 𝕜) + ((RCLike.im z - q₂ : ℝ) : 𝕜) * RCLike.I := by
+    conv_lhs => rw [← RCLike.re_add_im z]
+    push_cast; ring
+  have hI : ‖(RCLike.I : 𝕜)‖ ≤ 1 := by rw [RCLike.norm_I]; split_ifs <;> norm_num
+  rw [hz]
+  calc ‖((RCLike.re z - q₁ : ℝ) : 𝕜) + ((RCLike.im z - q₂ : ℝ) : 𝕜) * RCLike.I‖
+      ≤ |RCLike.re z - q₁| + |RCLike.im z - q₂| * 1 := by
+        refine (norm_add_le _ _).trans (add_le_add (le_of_eq (RCLike.norm_ofReal _)) ?_)
+        rw [norm_mul, RCLike.norm_ofReal]
+        exact mul_le_mul_of_nonneg_left hI (abs_nonneg _)
+    _ < r := by
+        rw [mul_one]
+        have e1 : |RCLike.re z - q₁| < r / 4 := abs_sub_lt_iff.2 ⟨by linarith, by linarith⟩
+        have e2 : |RCLike.im z - q₂| < r / 4 := abs_sub_lt_iff.2 ⟨by linarith, by linarith⟩
+        linarith
+
+/-- **Duality for `ℓ_q`, `q = 32`, with coefficients in `F₀`**: if `|∑_l β_l a_l| ≤ B` for all
+`β` over `F₀` with `‖β‖_{q'} ≤ 1`, then `‖a‖_q ≤ B`. -/
+theorem rpow_sum_le_of_dual {s : Finset ℕ} {a : ℕ → 𝕜} {B : ℝ}
+    (hB : ∀ β : ℕ → 𝕜, (∀ l, β l ∈ F₀ 𝕜 S) → ∑ l ∈ s, ‖β l‖ ^ qDual ≤ 1 →
+      ‖∑ l ∈ s, β l * a l‖ ≤ B) :
+    (∑ l ∈ s, ‖a l‖ ^ qExp) ^ (1 / qExp) ≤ B := by
+  have hq : qExp = 32 := rfl
+  have hq' : qDual = 32 / 31 := rfl
+  have hB0 : 0 ≤ B := le_trans (norm_nonneg _) (hB 0 (fun _ => zero_mem _) (by
+    simp [Real.zero_rpow qDual_pos.ne']))
+  set N := (∑ l ∈ s, ‖a l‖ ^ qExp) ^ (1 / qExp) with hNdef
+  by_contra hNB
+  push Not at hNB
+  have hN : 0 < N := lt_of_le_of_lt hB0 hNB
+  have hsum0 : 0 ≤ ∑ l ∈ s, ‖a l‖ ^ qExp :=
+    Finset.sum_nonneg fun l _ => Real.rpow_nonneg (norm_nonneg _) _
+  have hNq : N ^ qExp = ∑ l ∈ s, ‖a l‖ ^ qExp := by
+    rw [hNdef, one_div, Real.rpow_inv_rpow hsum0 qExp_pos.ne']
+  -- the dual vector
+  let r : ℕ → ℝ := fun l => (‖a l‖ / N) ^ (qExp - 1)
+  let γ : ℕ → 𝕜 := fun l => if a l = 0 then 0 else ((r l / ‖a l‖ : ℝ) : 𝕜) * (starRingEnd 𝕜) (a l)
+  have hγa : ∀ l, γ l * a l = ((‖a l‖ ^ qExp / N ^ (qExp - 1) : ℝ) : 𝕜) := by
+    intro l
+    by_cases hl : a l = 0
+    · simp [γ, hl, Real.zero_rpow qExp_pos.ne']
+    · have hpos : 0 < ‖a l‖ := norm_pos_iff.2 hl
+      simp only [γ, hl, ite_false]
+      rw [mul_assoc, RCLike.conj_mul, ← RCLike.ofReal_pow, ← RCLike.ofReal_mul]
+      congr 1
+      simp only [r]
+      rw [Real.div_rpow (norm_nonneg _) hN.le, show qExp = (qExp - 1) + 1 by ring,
+        Real.rpow_add hpos, Real.rpow_one, add_sub_cancel_right]
+      field_simp
+  have hγn : ∀ l, ‖γ l‖ ^ qDual = ‖a l‖ ^ qExp / N ^ qExp := by
+    intro l
+    by_cases hl : a l = 0
+    · simp [γ, hl, Real.zero_rpow qExp_pos.ne', Real.zero_rpow qDual_pos.ne']
+    · have hpos : 0 < ‖a l‖ := norm_pos_iff.2 hl
+      simp only [γ, hl, ite_false, norm_mul, RCLike.norm_ofReal, RCLike.norm_conj]
+      have hr0 : 0 ≤ r l := Real.rpow_nonneg (div_nonneg (norm_nonneg _) hN.le) _
+      rw [abs_of_nonneg (div_nonneg hr0 hpos.le), div_mul_cancel₀ _ hpos.ne']
+      simp only [r]
+      rw [← Real.rpow_mul (div_nonneg (norm_nonneg _) hN.le), hq, hq',
+        show ((32 : ℝ) - 1) * (32 / 31) = 32 by norm_num, Real.div_rpow (norm_nonneg _) hN.le]
+  have hsumγa : ∑ l ∈ s, γ l * a l = (N : 𝕜) := by
+    simp only [hγa]
+    rw [← RCLike.ofReal_sum, ← Finset.sum_div, ← hNq]
+    congr 1
+    rw [Real.rpow_sub hN, Real.rpow_one]
+    field_simp
+  have hsumγn : ∑ l ∈ s, ‖γ l‖ ^ qDual = 1 := by
+    simp only [hγn]
+    rw [← Finset.sum_div, ← hNq, div_self (Real.rpow_pos_of_pos hN _).ne']
+  -- a scaled dual vector strictly inside the ball, beating `B`
+  set c : ℝ := (B / N + 1) / 2 with hc
+  have hBN : B / N < 1 := (div_lt_one hN).2 hNB
+  have hc0 : 0 ≤ c := by have := div_nonneg hB0 hN.le; rw [hc]; linarith
+  have hc1 : c < 1 := by rw [hc]; linarith
+  have hcN : B < c * N := by
+    rw [hc]
+    have : B / N * N = B := div_mul_cancel₀ _ hN.ne'
+    nlinarith
+  have hcont1 : Continuous fun β : ℕ → 𝕜 => ∑ l ∈ s, ‖β l‖ ^ qDual :=
+    continuous_finsetSum _ fun l _ =>
+      (continuous_apply l : Continuous fun β : ℕ → 𝕜 => β l).norm.rpow_const
+        fun _ => Or.inr qDual_pos.le
+  have hcont2 : Continuous fun β : ℕ → 𝕜 => ‖∑ l ∈ s, β l * a l‖ :=
+    (continuous_finsetSum _ fun l _ =>
+      (continuous_apply l : Continuous fun β : ℕ → 𝕜 => β l).mul continuous_const).norm
+  have hU : IsOpen {β : ℕ → 𝕜 | ∑ l ∈ s, ‖β l‖ ^ qDual < 1 ∧ B < ‖∑ l ∈ s, β l * a l‖} :=
+    (isOpen_lt hcont1 continuous_const).inter (isOpen_lt continuous_const hcont2)
+  have hmem : (fun l => (c : 𝕜) * γ l) ∈
+      {β : ℕ → 𝕜 | ∑ l ∈ s, ‖β l‖ ^ qDual < 1 ∧ B < ‖∑ l ∈ s, β l * a l‖} := by
+    constructor
+    · simp only [norm_mul, RCLike.norm_ofReal, abs_of_nonneg hc0]
+      simp_rw [Real.mul_rpow hc0 (norm_nonneg _)]
+      rw [← Finset.mul_sum, hsumγn, mul_one]
+      exact Real.rpow_lt_one hc0 hc1 qDual_pos
+    · simp_rw [mul_assoc]
+      rw [← Finset.mul_sum, hsumγa, ← RCLike.ofReal_mul, RCLike.norm_ofReal,
+        abs_of_nonneg (mul_nonneg hc0 hN.le)]
+      exact hcN
+  have hdense : Dense {β : ℕ → 𝕜 | ∀ l, β l ∈ F₀ 𝕜 S} := by
+    have := dense_pi (α := fun _ : ℕ => 𝕜) Set.univ fun l _ => dense_F₀ (𝕜 := 𝕜) S
+    simpa [Set.pi] using this
+  obtain ⟨β, hβF, hβU⟩ := hdense.exists_mem_open hU ⟨_, hmem⟩
+  exact absurd (hB β hβF hβU.1.le) (not_le.2 hβU.2)
+
+/-- Successive atoms with coefficients over `F₀` in the unit ball of `ℓ_{q'}` form (up to the
+factor `c_*`) a group atom with assigned interval starting at `t₀`. -/
+theorem norm_sum_mul_atomEval_le {s : Finset ℕ} (v : ℕ → ↥(V 𝕜 S))
+    (hv : ∀ l ∈ s, ∀ l' ∈ s, l < l' → (v l).1.J.Precedes (v l').1.J) (β : ℕ → 𝕜)
+    (hβF : ∀ l, β l ∈ F₀ 𝕜 S) (hβ : ∑ l ∈ s, ‖β l‖ ^ qDual ≤ 1) (y : Space 𝕜 S) :
+    ‖∑ l ∈ s, β l * atomEval 𝕜 S (v l) y‖ ≤ cStar⁻¹ * ‖y‖ := by
+  classical
+  set s' := s.filter fun l => β l ≠ 0
+  let G : GroupAtomData 𝕜 := ⟨s', β, fun l => (v l).1⟩
+  have hs' : s' ⊆ s := Finset.filter_subset _ _
+  have hG : G.Valid S (V 𝕜 S) :=
+    { ch_mem := fun l _ => (v l).2
+      α_mem := fun l _ => hβF l
+      α_ne := fun l hl => (Finset.mem_filter.1 hl).2
+      α_norm := le_trans (Finset.sum_le_sum_of_subset_of_nonneg hs' fun _ _ _ =>
+        Real.rpow_nonneg (norm_nonneg _) _) hβ
+      successive := fun l hl l' hl' h => hv l (hs' hl) l' (hs' hl') h }
+  set hi := S.t₀ + ∑ l ∈ s, (v l).1.J.hi
+  let I : LevelInterval := ⟨S.t₀, hi, Nat.le_add_right _ _⟩
+  have hI : G.Admissible S I I :=
+    { J_sub := LevelInterval.subset_refl _
+      t₀_le := le_rfl
+      footprint_sub := fun l hl => by
+        have hb := basic_of_mem_V S _ (v l).2
+        refine ⟨le_trans hb.t₀_le hb.J_sub.1, ?_⟩
+        have := Finset.single_le_sum (f := fun l => (v l).1.J.hi) (fun _ _ => Nat.zero_le _)
+          (hs' hl)
+        show (v l).1.J.hi ≤ S.t₀ + _
+        omega
+      left := fun l hl => by
+        show ‖β l‖ ≤ Real.exp ((S.t₀ : ℝ) - S.t₀)
+        rw [sub_self, Real.exp_zero]
+        exact norm_le_one_of_sum_rpow_le_one qDual_pos hβ (hs' hl) }
+  have ha : (⟨G.f, I, I⟩ : Atom 𝕜) ∈ V 𝕜 S := groupAtoms_V_subset ⟨G, hG, rfl, hI⟩
+  have h1 : ‖toDual 𝕜 S G.f y‖ ≤ ‖y‖ :=
+    (ContinuousLinearMap.le_opNorm _ _).trans
+      (mul_le_of_le_one_left (norm_nonneg _) (norm_toDual_le_one (a := ⟨G.f, I, I⟩) ha))
+  have h2 : toDual 𝕜 S G.f y = ((cStar : ℝ) : 𝕜) * ∑ l ∈ s, β l * atomEval 𝕜 S (v l) y := by
+    show toDual 𝕜 S (((cStar : ℝ) : 𝕜) • ∑ l ∈ s', β l • (v l).1.f) y = _
+    simp only [map_smul, map_sum, smul_apply, sum_apply, smul_eq_mul]
+    congr 1
+    rw [Finset.sum_filter]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    split_ifs with h
+    · rw [toDual_eq_atomEval (v l).2]
+    · push Not at h; rw [h, zero_mul]
+  rw [h2, norm_mul, RCLike.norm_ofReal, abs_of_pos cStar_pos] at h1
+  rw [← div_eq_inv_mul, le_div_iff₀ cStar_pos, mul_comm]
+  exact h1
+
 /-- **(low:q)**: for atoms `v_l` with strictly successive footprints and `x ∈ X`,
 `(∑_l |v_l(x)|^q)^{1/q} ≤ c_*^{-1} ‖x‖` (finite-dimensional duality, density of the allowed
 coefficients in `F₀`, and the group operation with assigned interval starting at `t₀`). -/
 theorem sum_rpow_atomEval_le {s : Finset ℕ} (v : ℕ → ↥(V 𝕜 S))
     (hv : ∀ l ∈ s, ∀ l' ∈ s, l < l' → (v l).1.J.Precedes (v l').1.J) (y : Space 𝕜 S) :
-    (∑ l ∈ s, ‖atomEval 𝕜 S (v l) y‖ ^ qExp) ^ (1 / qExp) ≤ cStar⁻¹ * ‖y‖ := by
-  sorry
+    (∑ l ∈ s, ‖atomEval 𝕜 S (v l) y‖ ^ qExp) ^ (1 / qExp) ≤ cStar⁻¹ * ‖y‖ :=
+  rpow_sum_le_of_dual S fun β hβF hβ => norm_sum_mul_atomEval_le S v hv β hβF hβ y
 
 /-- **(low:q) for entries**: the same bound for the functionals `d_l` of valid entries with
 strictly successive entry intervals ("by convexity, selecting one constituent from each entry
