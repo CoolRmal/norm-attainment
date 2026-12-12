@@ -24,7 +24,7 @@ noncomputable section
 
 open Filter Topology
 
-namespace NormAttainment.Nuclear
+namespace NormAttainment.Nuclear.Cx
 
 section L1
 
@@ -163,4 +163,4 @@ theorem exists_l1 (hd : IsCxDecomp 𝕜 X Z ι) (j : lp (fun _ : ℕ => ℝ) 1 �
 
 end IsCxDecomp
 
-end NormAttainment.Nuclear
+end NormAttainment.Nuclear.Cx

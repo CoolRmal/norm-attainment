@@ -28,7 +28,7 @@ noncomputable section
 open Filter Topology
 open scoped ENNReal
 
-namespace NormAttainment.Nuclear
+namespace NormAttainment.Nuclear.Cx
 
 universe u
 
@@ -166,4 +166,4 @@ theorem exists_isCxDecomp (𝕜 : Type u) [RCLike 𝕜] (X : Type*) [NormedAddCo
 
 end Model
 
-end NormAttainment.Nuclear
+end NormAttainment.Nuclear.Cx

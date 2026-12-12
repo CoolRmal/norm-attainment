@@ -31,7 +31,7 @@ noncomputable section
 
 open Filter Topology
 
-namespace NormAttainment.Nuclear
+namespace NormAttainment.Nuclear.Cx
 
 /-! ### Scalar identities -/
 
@@ -190,14 +190,6 @@ theorem imPart_decomp (hd : IsCxDecomp 𝕜 X Z ι) (x y : X) :
   · exact hd.imPart_of_I_eq_zero hI _
   · exact hd.imPart_eq hI rfl
 
-/-- `I • ι (Im z)` only depends on `Im z` through the decomposition. -/
-theorem I_smul_imPart_decomp (hd : IsCxDecomp 𝕜 X Z ι) (x y : X) :
-    (RCLike.I : 𝕜) • ι (hd.imPart (ι x + (RCLike.I : 𝕜) • ι y)) = (RCLike.I : 𝕜) • ι y := by
-  rw [hd.imPart_decomp]
-  split_ifs with hI
-  · simp [hI]
-  · rfl
-
 theorem I_mul_imPart_decomp (hd : IsCxDecomp 𝕜 X Z ι) (f : X → ℝ) (x y : X) :
     (RCLike.I : 𝕜) * (f (hd.imPart (ι x + (RCLike.I : 𝕜) • ι y)) : 𝕜) =
       (RCLike.I : 𝕜) * (f y : 𝕜) := by
@@ -342,13 +334,15 @@ section Mono
 
 variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace 𝕜 X]
 
-theorem UniformSPN.mono {C C' : ℝ} (h : UniformSPN 𝕜 X C) (hC : C ≤ C') :
+/-- `UniformSPN` is monotone in the constant. -/
+theorem uniformSPN_mono {C C' : ℝ} (h : UniformSPN 𝕜 X C) (hC : C ≤ C') :
     UniformSPN 𝕜 X C' := by
   intro T
   obtain ⟨c, f, y, hs, hsum, hcost⟩ := h T
   exact ⟨c, f, y, hs, hsum, hcost.trans (mul_le_mul_of_nonneg_right hC (norm_nonneg T))⟩
 
-theorem HasBadProjections.mono {K K' : ℝ} (h : HasBadProjections 𝕜 X K) (hK : K ≤ K') :
+/-- `HasBadProjections` is monotone in the constant. -/
+theorem hasBadProjections_mono {K K' : ℝ} (h : HasBadProjections 𝕜 X K) (hK : K ≤ K') :
     HasBadProjections 𝕜 X K' := by
   intro m
   obtain ⟨f, y, hbi, hP⟩ := h m
@@ -357,4 +351,4 @@ theorem HasBadProjections.mono {K K' : ℝ} (h : HasBadProjections 𝕜 X K) (hK
 
 end Mono
 
-end NormAttainment.Nuclear
+end NormAttainment.Nuclear.Cx

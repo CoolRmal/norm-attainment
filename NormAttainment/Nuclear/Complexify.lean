@@ -18,8 +18,9 @@ constants `1/2` and `1` (`exists_l1`); `Renorm.lean` makes it isometric.
 
 ## Proofs
 
-The work is done in `Cx/`, for the weaker structure `IsCxDecomp` (`Cx/Basic.lean`: the fields
-of `IsComplexification` except `norm_le` and `extend`, which follow from the others).
+The work is done in `Cx/` (namespace `NormAttainment.Nuclear.Cx`), for the weaker structure
+`Cx.IsCxDecomp` (`Cx/Basic.lean`: the fields of `IsComplexification` except `norm_le` and
+`extend`, which follow from the others).
 
 * `exists_isComplexification`: the `ℓ∞` model `Cx/Model.lean` is an `IsCxDecomp`
   (`exists_isCxDecomp`); `norm_le` is the triangle inequality with `‖I‖ ≤ 1`, and `extend` is
@@ -62,14 +63,14 @@ structure IsComplexification (𝕜 : Type*) [RCLike 𝕜] (X : Type*) [NormedAdd
 /-- A complexification has the decomposition properties `IsCxDecomp`. -/
 theorem IsComplexification.isCxDecomp {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X]
     [NormedSpace ℝ X] {Z : Type*} [NormedAddCommGroup Z] [NormedSpace 𝕜 Z] {ι : X → Z}
-    (hc : IsComplexification 𝕜 X Z ι) : IsCxDecomp 𝕜 X Z ι :=
+    (hc : IsComplexification 𝕜 X Z ι) : Cx.IsCxDecomp 𝕜 X Z ι :=
   ⟨hc.map_add, hc.map_smul, hc.norm_map, hc.surj, hc.le_norm⟩
 
 /-- Conversely, the decomposition properties give a complexification (`norm_le` from the
 triangle inequality, `extend` from `IsCxDecomp.exists_extend`). -/
-theorem IsCxDecomp.isComplexification {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X]
+theorem Cx.IsCxDecomp.isComplexification {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X]
     [NormedSpace ℝ X] {Z : Type*} [NormedAddCommGroup Z] [NormedSpace 𝕜 Z] {ι : X → Z}
-    (hd : IsCxDecomp 𝕜 X Z ι) : IsComplexification 𝕜 X Z ι where
+    (hd : Cx.IsCxDecomp 𝕜 X Z ι) : IsComplexification 𝕜 X Z ι where
   map_add := hd.map_add'
   map_smul := hd.map_smul'
   norm_map := hd.norm_map'
@@ -85,7 +86,7 @@ theorem exists_isComplexification (𝕜 : Type u) [RCLike 𝕜] (X : Type*) [Nor
     [NormedSpace ℝ X] [TopologicalSpace.SeparableSpace X] :
     ∃ (Z : Type u) (_ : NormedAddCommGroup Z) (_ : NormedSpace 𝕜 Z) (ι : X → Z),
       IsComplexification 𝕜 X Z ι := by
-  obtain ⟨Z, _, _, ι, hd⟩ := exists_isCxDecomp 𝕜 X
+  obtain ⟨Z, _, _, ι, hd⟩ := Cx.exists_isCxDecomp 𝕜 X
   exact ⟨Z, inferInstance, inferInstance, ι, hd.isComplexification⟩
 
 variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]

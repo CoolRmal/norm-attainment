@@ -34,7 +34,7 @@ noncomputable section
 
 open Filter Topology
 
-namespace NormAttainment.Nuclear
+namespace NormAttainment.Nuclear.Cx
 
 namespace IsCxDecomp
 
@@ -225,11 +225,11 @@ theorem isGood (hd : IsCxDecomp 𝕜 X Z ι) (hX : IsGood ℝ X) : IsGood 𝕜 Z
   have := hX.separable
   obtain ⟨C, hC⟩ := hX.uniform
   obtain ⟨K, hK⟩ := hX.bad
-  have hbad := hd.hasBadProjections (le_max_right K 0) (hK.mono (le_max_left K 0))
+  have hbad := hd.hasBadProjections (le_max_right K 0) (hasBadProjections_mono hK (le_max_left K 0))
   exact ⟨hd.completeSpace, hd.separableSpace, not_finiteDimensional_of_hasBadProjections hbad,
-    hd.hasSchur hX.schur, ⟨_, hd.uniformSPN (le_max_right C 0) (hC.mono (le_max_left C 0))⟩,
+    hd.hasSchur hX.schur, ⟨_, hd.uniformSPN (le_max_right C 0) (uniformSPN_mono hC (le_max_left C 0))⟩,
     ⟨_, hbad⟩⟩
 
 end IsCxDecomp
 
-end NormAttainment.Nuclear
+end NormAttainment.Nuclear.Cx
