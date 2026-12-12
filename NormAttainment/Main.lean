@@ -6,6 +6,7 @@ public import NormAttainment.Basic.Weak
 public import NormAttainment.OperatorSpace.Reflexive
 public import NormAttainment.Renorming.Main
 public import NormAttainment.Construction.Main
+public import NormAttainment.Nuclear.Main
 
 /-!
 # The main theorem

@@ -109,6 +109,25 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
 * [~] C11 the upper estimate (low:upper) and the two uniformly Kadec–Klee norms.
 * [x] C12 `Construction/Main.lean`: assembly.
 
+## Part N: the scalar-plus-nuclear space (`Nuclear/`, second draft)
+
+Source: `~/Documents/ChatGPT/BanachSpaceGeometry/ScalarPlusNuclear.tex` (*A proposed construction
+of a Banach space with the scalar-plus-nuclear property*, research draft, 12 December 2026; not
+part of the repository). Targets: `exists_scalar_plus_nuclear` (any `RCLike 𝕜`: Schur property,
+`T = c I + S` with `S` nuclear and `|c| + ν(S) ≤ C ‖T‖`, uniqueness, compact = approximable =
+nuclear, failure of the approximation property) and `exists_scalar_plus_nuclear_real` (the same
+over `ℝ` plus an isometric copy of `ℓ₁`), stated in `Challenge.lean` and, word for word, in
+`Nuclear/Main.lean`. Draft structure: §2 a quantity preserved by small pushouts (Pisier), §3 two
+estimates on the sign cube, §4 a simultaneous extension of two arrays (Proposition `sim`), §5 the
+norming pair `(X, Y)` by iteration (Schur property), §6 extracting a single scalar
+(Proposition `scalar`), §7 nuclearity and complexification (`X_ℂ` with
+`‖x + i y‖ = sup_θ ‖x cos θ + y sin θ‖`), §8 three checks (free copies of `ℓ₁`, failure of the
+approximation property). Blueprint and decomposition: to be written on `wt/nuclear`.
+
+* [ ] N0 general facts: nuclear ⇒ approximable ⇒ compact; identity not compact; AP ⇒ zero
+  trace of nuclear representations of `0`; transfer along complexification.
+* [ ] N1–N7 following the blueprint.
+
 ## Log
 
 * 2026-12-12: repository created; statement fixed in `Challenge.lean`; assembly of the main
@@ -179,3 +198,7 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
   `exists_near_not_isBad`. Owners: `wt/perturb` (LocalTest, Drop, Scheme, Gain), `wt/families`
   (Families), `wt/exclude` (Exclude). Partial merges: (low:select) and counting (`wt/blocks`),
   (low:legal) and (low:escapeop) (`wt/operators`).
+* 2026-12-12: second target added at the user's request: Theorems 2 and 3 (scalar plus nuclear,
+  Pisier's ICM 1983 Problem 2) in `Challenge.lean`, `Nuclear/Main.lean` and `comparator.json`.
+  Operators of Section 2 merged (`wt/operators`): every operator on the space of Theorem 1 is a
+  scalar plus a compact operator, modulo (low:ind) and the escape decomposition.
