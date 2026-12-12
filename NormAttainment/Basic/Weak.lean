@@ -74,8 +74,10 @@ theorem exists_weakTendsto_subseq [TopologicalSpace.SeparableSpace E] (hE : IsRe
 theorem IsReflexive.dual (hE : IsReflexive 𝕜 E) : IsReflexive 𝕜 (StrongDual 𝕜 E) := by
   sorry
 
-/-- A normed space whose dual is reflexive is reflexive. -/
-theorem IsReflexive.of_dual (h : IsReflexive 𝕜 (StrongDual 𝕜 E)) : IsReflexive 𝕜 E := by
+/-- A Banach space whose dual is reflexive is reflexive. (Completeness is needed: an incomplete
+space has the same dual as its completion but is never reflexive.) -/
+theorem IsReflexive.of_dual [CompleteSpace E] (h : IsReflexive 𝕜 (StrongDual 𝕜 E)) :
+    IsReflexive 𝕜 E := by
   sorry
 
 /-- An infinite-dimensional separable reflexive space has a weakly null sequence of unit
