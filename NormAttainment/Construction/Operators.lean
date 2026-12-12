@@ -1,6 +1,7 @@
 module
 
 public import NormAttainment.Construction.Reflexive
+public import NormAttainment.Construction.Legal
 
 /-!
 # The operators (Section 2.6 of the draft)
@@ -33,8 +34,8 @@ variable {𝕜 : Type*} [RCLike 𝕜] (S : Setup)
 theorem tendsto_legal (T : Space 𝕜 S →L[𝕜] Space 𝕜 S) (e : ℕ → Entry 𝕜)
     (he : ∀ i, (e i).Valid S (V 𝕜 S)) (hx : ∀ i, ‖ι 𝕜 S (e i).x‖ ≤ 1)
     (hI : Tendsto (fun i => (e i).I.lo) atTop atTop) :
-    Tendsto (fun i => toDual 𝕜 S (e i).d (T (ι 𝕜 S (e i).x))) atTop (𝓝 0) := by
-  sorry
+    Tendsto (fun i => toDual 𝕜 S (e i).d (T (ι 𝕜 S (e i).x))) atTop (𝓝 0) :=
+  tendsto_entry_apply_of_valid S T e he hx hI
 
 /-- **(low:escapeop)**: for every operator `T` the diagonal entries `e_j^*(T e_j)` converge to
 some `λ`, and `v_i((T - λ I) x_i) → 0` whenever the `x_i` are finite vectors over `F₀` in the
