@@ -1,10 +1,13 @@
 # A Banach space on which every operator attains its norm
 
-A Lean 4 and Mathlib formalization, **in progress**, of Theorem 1 of the research draft
+A Lean 4 and Mathlib formalization of Theorem 1 of the research draft
 *An infinite-dimensional Banach space on which every bounded operator attains its norm*
-(unpublished, 12 December 2026). The draft was produced with ChatGPT and has not been peer
-reviewed; this repository is meant to check its main claim by machine. Nothing here should be
-read as a verified result until the sandboxed Comparator accepts the solution.
+(unpublished, 12 December 2026), and, **in progress**, of the main theorem of a second draft on
+the scalar-plus-nuclear property (Theorem 2 below). The drafts were produced with ChatGPT and
+have not been peer reviewed; this repository is meant to check their main claims by machine.
+Theorem 1 is proved with the standard axioms only, and the sandboxed Comparator accepts it with
+the Lean, NanoDa and con-ron kernels (configuration `comparator-theorem1.json`). Theorem 2 should
+not be read as a verified result until the sandboxed Comparator accepts it.
 
 ## The statement
 
@@ -46,9 +49,11 @@ feature on the Argyros–Haydon space (EMS Newsletter, December 2018).
 
 ## Status
 
-The statement is fixed. The proof is being developed; [`PLAN.md`](PLAN.md) lists the modules and
-their state, and `python3 scripts/check-proof-status.py` reports whether the target is proved
-with only the standard axioms.
+Theorem 1 is proved (no `sorry`, axioms `propext`, `Classical.choice`, `Quot.sound`). The proof
+of Theorem 2 is being developed from [`blueprint/Nuclear.md`](blueprint/Nuclear.md);
+[`PLAN.md`](PLAN.md) lists the modules and their state, and
+`python3 scripts/check-proof-status.py` reports which targets are proved with only the standard
+axioms.
 
 ## Layout
 

@@ -244,3 +244,6 @@ approximation property). Blueprint: `blueprint/Nuclear.md` (verdict, deviations 
   constants; Lemma `mixed` holds only in series/weak form (enough for both uses); Lemma `split`
   (random orthogonal splitting) is the crux. 26 leaves, 7 proved; 19 open, assigned to
   `wt/n-sim`, `wt/n-round`, `wt/n-iter`, `wt/n-limit`, `wt/n-scalar`, `wt/n-nuc`, `wt/n-cx`.
+* 2026-12-12: the sandboxed Comparator (GitHub Actions run 49012570454, Linux bubblewrap sandbox,
+  `comparator_config = comparator-theorem1.json`, commit 0425623) accepts Theorem 1 with the
+  Lean, NanoDa and con-ron kernels (52078 declarations).
