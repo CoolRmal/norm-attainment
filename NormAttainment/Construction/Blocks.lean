@@ -1,6 +1,6 @@
 module
 
-public import NormAttainment.Construction.Select
+public import NormAttainment.Construction.OneBlock
 
 /-!
 # Selection, one block, and the signed sums (Sections 2.4 and 2.5 of the draft)
@@ -48,7 +48,10 @@ theorem norm_pair_block_le {m P : ℕ} (hm : IsBlockLabel S.t₀ m)
     (ha : a ∈ V 𝕜 S) (haI : P < a.I.lo) :
     ‖pair a.f ((((m : ℝ) ^ (-(1 / 2 : ℝ)) : ℝ) : 𝕜) • ∑ i ∈ H, θ i • x i)‖ ≤
       min (dN m * ((H.card : ℝ) / m) ^ pN m) (6 * Real.sqrt ((H.card : ℝ) / m)) := by
-  sorry
+  obtain ⟨K, hK, hKs⟩ := hs
+  exact norm_pair_block_le_of_succFamily hm hP
+    ⟨fun i _ => hx i, fun i _ => hK i, fun i _ i' _ h => hKs i i' h⟩ hsel
+    (fun i _ => by rcases hθ i with h | h <;> simp [h]) ha haI
 
 /-- The signed sum `u = ∑_m b_L m^{-1/2} ∑_{j ∈ H_m} θ_{mj} x_{mj}` of a record (`m` the label
 of the block). -/

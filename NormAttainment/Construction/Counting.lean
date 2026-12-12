@@ -215,21 +215,30 @@ theorem sum_rpow_le_card_rpow_mul_rpow_sum {ι : Type*} (s : Finset ι) {z : ι 
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 
+/-- **Hölder's inequality** for finite sums in `𝕜`. -/
+theorem norm_sum_mul_le_rpow_mul_rpow {ι : Type*} (s : Finset ι) (α z : ι → 𝕜) {p p' : ℝ}
+    (hpp : p.HolderConjugate p') :
+    ‖∑ i ∈ s, α i * z i‖ ≤
+      (∑ i ∈ s, ‖z i‖ ^ p) ^ (1 / p) * (∑ i ∈ s, ‖α i‖ ^ p') ^ (1 / p') := by
+  have h := Real.inner_le_Lp_mul_Lq_of_nonneg s (f := fun i => ‖z i‖) (g := fun i => ‖α i‖)
+    hpp (fun _ _ => norm_nonneg _) (fun _ _ => norm_nonneg _)
+  calc ‖∑ i ∈ s, α i * z i‖ ≤ ∑ i ∈ s, ‖z i‖ * ‖α i‖ := by
+        refine (norm_sum_le _ _).trans (le_of_eq ?_)
+        simp only [norm_mul, mul_comm]
+    _ ≤ _ := h
+
 /-- **Coefficient duality**: `|∑ α_n z_n| ≤ (∑ |z_n|^p)^{1/p}` if `∑ |α_n|^{p'} ≤ 1`. -/
 theorem norm_sum_mul_le_of_sum_rpow_le_one {ι : Type*} (s : Finset ι) (α z : ι → 𝕜) {p p' : ℝ}
     (hpp : p.HolderConjugate p') (hα : ∑ i ∈ s, ‖α i‖ ^ p' ≤ 1) :
     ‖∑ i ∈ s, α i * z i‖ ≤ (∑ i ∈ s, ‖z i‖ ^ p) ^ (1 / p) := by
-  have h := Real.inner_le_Lp_mul_Lq_of_nonneg s (f := fun i => ‖z i‖) (g := fun i => ‖α i‖)
-    hpp (fun _ _ => norm_nonneg _) (fun _ _ => norm_nonneg _)
   have hα' : (∑ i ∈ s, ‖α i‖ ^ p') ^ (1 / p') ≤ 1 :=
     Real.rpow_le_one (Finset.sum_nonneg fun _ _ => Real.rpow_nonneg (norm_nonneg _) _) hα
       hpp.symm.one_div_nonneg
   have h0 : 0 ≤ (∑ i ∈ s, ‖z i‖ ^ p) ^ (1 / p) :=
     Real.rpow_nonneg (Finset.sum_nonneg fun _ _ => Real.rpow_nonneg (norm_nonneg _) _) _
-  calc ‖∑ i ∈ s, α i * z i‖ ≤ ∑ i ∈ s, ‖z i‖ * ‖α i‖ := by
-        refine (norm_sum_le _ _).trans (le_of_eq ?_)
-        simp only [norm_mul, mul_comm]
-    _ ≤ (∑ i ∈ s, ‖z i‖ ^ p) ^ (1 / p) * (∑ i ∈ s, ‖α i‖ ^ p') ^ (1 / p') := h
+  calc ‖∑ i ∈ s, α i * z i‖ ≤
+        (∑ i ∈ s, ‖z i‖ ^ p) ^ (1 / p) * (∑ i ∈ s, ‖α i‖ ^ p') ^ (1 / p') :=
+        norm_sum_mul_le_rpow_mul_rpow s α z hpp
     _ ≤ (∑ i ∈ s, ‖z i‖ ^ p) ^ (1 / p) * 1 := mul_le_mul_of_nonneg_left hα' h0
     _ = _ := mul_one _
 
@@ -352,5 +361,38 @@ theorem sum_pow_four_sum_mul_le_of_disjoint {ι κ : Type*} (s : Finset ι) (N :
     rw [Finset.sum_eq_zero fun i hi => by rw [h i hi, mul_zero]]
     simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]
     exact Finset.sum_nonneg fun i _ => by positivity
+
+/-- Coefficient duality for nonnegative reals and `ℓ_4`: `∑ a_n z_n ≤ X` if `‖a‖_{4/3} ≤ 1` and
+`∑ z_n^4 ≤ X^4`. -/
+theorem sum_mul_le_of_sum_pow_four_le {ι : Type*} (s : Finset ι) {a z : ι → ℝ}
+    (ha : ∀ i ∈ s, 0 ≤ a i) (ha' : ∑ i ∈ s, a i ^ (4 / 3 : ℝ) ≤ 1) (hz : ∀ i ∈ s, 0 ≤ z i)
+    {X : ℝ} (hX : 0 ≤ X) (h : ∑ i ∈ s, z i ^ 4 ≤ X ^ 4) : ∑ i ∈ s, a i * z i ≤ X := by
+  have hα : ∑ i ∈ s, ‖a i‖ ^ (4 / 3 : ℝ) ≤ 1 := by
+    refine le_trans (le_of_eq (Finset.sum_congr rfl fun i hi => ?_)) ha'
+    rw [Real.norm_of_nonneg (ha i hi)]
+  have h1 := norm_sum_mul_pow_four_le s a z hα
+  have h2 : ∑ i ∈ s, ‖z i‖ ^ 4 = ∑ i ∈ s, z i ^ 4 :=
+    Finset.sum_congr rfl fun i hi => by rw [Real.norm_of_nonneg (hz i hi)]
+  rw [h2] at h1
+  have h3 : ‖∑ i ∈ s, a i * z i‖ ≤ X :=
+    le_of_pow_le_pow_left₀ (by norm_num) hX (h1.trans h)
+  exact (le_abs_self _).trans (by rwa [← Real.norm_eq_abs])
+
+/-- Double counting of incidences. -/
+theorem sum_card_filter_comm {α β : Type*} (s : Finset α) (t : Finset β) (r : α → β → Prop)
+    [∀ a b, Decidable (r a b)] :
+    ∑ a ∈ s, (t.filter fun b => r a b).card = ∑ b ∈ t, (s.filter fun a => r a b).card := by
+  simp only [Finset.card_filter]
+  exact Finset.sum_comm
+
+/-- **Interval counting**, the other order of summation. -/
+theorem LevelInterval.sum_card_filter_meets_le' {α β : Type*} [LinearOrder α] [LinearOrder β]
+    {s : Finset α} {t : Finset β} {I : α → LevelInterval} {K : β → LevelInterval}
+    (hI : ∀ a ∈ s, ∀ a' ∈ s, a < a' → (I a).Precedes (I a'))
+    (hK : ∀ b ∈ t, ∀ b' ∈ t, b < b' → (K b).Precedes (K b')) :
+    ∑ b ∈ t, (s.filter fun a => (I a).Meets (K b)).card ≤ s.card + t.card := by
+  classical
+  rw [← sum_card_filter_comm s t (fun a b => (I a).Meets (K b))]
+  exact LevelInterval.sum_card_filter_meets_le hI hK
 
 end NormAttainment.Construction
