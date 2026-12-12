@@ -170,3 +170,12 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
   Fréchet–Urysohn on the dual ball (`WeakDual.metrizable_of_isCompact`), continuity of `Φ ∈ X**`
   on the weak-star closure `K`, Bochner integrals `∫ ± k dν` in `X*` commuting with `Φ`,
   Hahn–Banach in `C(K, ℝ)`.
+* 2026-12-12: R5 blueprint (`blueprint/Perturb.md`, `wt/perturb`): the draft's argument is
+  correct in its architecture; reconstructions recorded in its §0 (no projective norm: (gain) as
+  an inequality on operators; quantitative local test from the uniform rotundity; primal
+  inequality instead of the bipolar theorem; refined case analysis; uniform weak nullity of codes
+  along region numbers; explicit constants collected in `Choice`). Skeleton: 27 leaves in
+  `Renorming/Perturb/{LocalTest,Drop,Scheme,Gain,Families,Exclude}.lean`, assembled into
+  `exists_near_not_isBad`. Owners: `wt/perturb` (LocalTest, Drop, Scheme, Gain), `wt/families`
+  (Families), `wt/exclude` (Exclude). Partial merges: (low:select) and counting (`wt/blocks`),
+  (low:legal) and (low:escapeop) (`wt/operators`).
