@@ -1,6 +1,7 @@
 module
 
 public import NormAttainment.Construction.Tests
+public import NormAttainment.Construction.Escape
 public import NormAttainment.Basic.ReflexiveCriterion
 
 /-!
@@ -229,12 +230,17 @@ of the next round. The invariant of the iteration is that the unresolved part is
 times a *convex combination* of lists (lists: successive footprints and `‖β‖_{q'} ≤ 1`; the random
 selection of one constituent per entry, with probabilities independent of `i`, is what produces
 the convex combination), so by (low:q) its norm is at most `c_*^{-1} (c_* + C_0)^k`. A diagonal
-subsequence serves all rounds at once. -/
+subsequence serves all rounds at once.
+
+The formal proof is in `NormAttainment.Construction.Escape` (files `Escape*.lean`); there the
+random selection is replaced by a deterministic bound: the unresolved remainders of rank `k`
+(`Escape.Rem`) are bounded in norm directly by induction on `k` (`Escape.Rem.norm_le`), using
+that the constituents of one level of the tree have pairwise disjoint footprints. -/
 theorem exists_escape_decomposition (v : ℕ → ↥(V 𝕜 S)) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ η > 0, ∃ y ∈ atomSpan S, ∃ (K : ℕ) (a : Fin K → 𝕜)
       (w : Fin K → ℕ → ↥(V 𝕜 S)), (∀ k, Escaping S (w k)) ∧
-      ∀ᶠ i in atTop, ‖atomEval 𝕜 S (v (φ i)) - y - ∑ k, a k • atomEval 𝕜 S (w k i)‖ ≤ η := by
-  sorry
+      ∀ᶠ i in atTop, ‖atomEval 𝕜 S (v (φ i)) - y - ∑ k, a k • atomEval 𝕜 S (w k i)‖ ≤ η :=
+  Escape.exists_escape_decomposition' S v
 
 /-! ### Weak limits and reflexivity -/
 

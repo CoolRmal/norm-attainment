@@ -102,7 +102,7 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
   initial families in the unit balls, coordinate projections bounded, separability, infinite
   dimension.
 * [x] C5 basic estimates: (low:q), (low:C), (low:full), (low:four).
-* [~] C6 Lemma `low:escape` and reflexivity of `X`.
+* [x] C6 Lemma `low:escape` and reflexivity of `X`.
 * [~] C7 the selection (low:select) and Lemma `low:one`.
 * [~] C8 the signed sums (low:ind).
 * [x] C9 operators: (low:legal), the scalar `λ`, (low:escapeop), `T - λ I` compact (from C6, C8).
@@ -114,10 +114,10 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
 
 Source: `~/Documents/ChatGPT/BanachSpaceGeometry/ScalarPlusNuclear.tex` (*A proposed construction
 of a Banach space with the scalar-plus-nuclear property*, research draft, 12 December 2026; not
-part of the repository). Targets: `exists_scalar_plus_nuclear` (any `RCLike 𝕜`: Schur property,
+part of the repository). Target: `exists_scalar_plus_nuclear` (any `RCLike 𝕜`: Schur property,
 `T = c I + S` with `S` nuclear and `|c| + ν(S) ≤ C ‖T‖`, uniqueness, compact = approximable =
-nuclear, failure of the approximation property) and `exists_scalar_plus_nuclear_real` (the same
-over `ℝ` plus an isometric copy of `ℓ₁`), stated in `Challenge.lean` and, word for word, in
+nuclear, failure of the approximation property, isometric copy of `ℓ₁`; over `ℂ` the copy of
+`ℓ₁` after an equivalent renorming), stated in `Challenge.lean` and, word for word, in
 `Nuclear/Main.lean`. Draft structure: §2 a quantity preserved by small pushouts (Pisier), §3 two
 estimates on the sign cube, §4 a simultaneous extension of two arrays (Proposition `sim`), §5 the
 norming pair `(X, Y)` by iteration (Schur property), §6 extracting a single scalar
@@ -210,3 +210,14 @@ approximation property). Blueprint and decomposition: to be written on `wt/nucle
   and `b < 1/10` turn out to be unused in R5) and `wt/families` (absolute Mazur lemma in
   `C(B_{X*})`, region and cell recursion). Open for Theorem 1: (low:one) and (low:ind)
   (`wt/blocks`), the escape decomposition (`wt/escape`), `Exclude.lean` (`wt/exclude`).
+* 2026-12-12: merged `wt/escape`: the escape decomposition (Lemma (low:escape), second part) in
+  `Construction/Escape*.lean`, with a deterministic choice (the child with the largest `|g(y)|`,
+  footprints pairwise disjoint at each level) in place of the draft's random choice of one
+  constituent per entry. `isReflexive_space`, `exists_escape_decomposition` and both UKK norms now
+  use only the standard axioms. Open for Theorem 1: (low:one), (low:ind) (`wt/blocks`) and
+  `Exclude.lean` (`wt/exclude`).
+* 2026-12-12: independent statement audit (`scratch/audit-statements.md`): all statements
+  faithful. Following it, Theorem 2 now also asserts an isometric copy of `ℓ₁` over both fields
+  (over `ℂ` via an equivalent renorming of the complexification, which is isomorphic to complex
+  `ℓ₁` on the copy), and the real-only Theorem 3 is removed; the failure of the approximation
+  property over `ℂ` must be derived from the real case.
