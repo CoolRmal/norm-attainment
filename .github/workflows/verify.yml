@@ -26,10 +26,12 @@ on:
         type: boolean
         default: false
       authorization_relationship:
-        description: Your relationship to the substantive formalization
-        required: true
+        description: Your relationship to the substantive formalization (needed only for the preflight)
+        required: false
         type: choice
         options:
+          - ""
+
           - I am a responsible author or maintainer
           - I have approval from a responsible author or maintainer
 
@@ -98,6 +100,14 @@ jobs:
     outputs:
       request_id: ${{ steps.request.outputs.request_id }}
     steps:
+      - name: Require the relationship answer for the preflight
+        env:
+          RELATIONSHIP: ${{ inputs.authorization_relationship }}
+        run: |
+          if [ -z "$RELATIONSHIP" ]; then
+            echo "The preflight needs the authorization_relationship input." >&2
+            exit 1
+          fi
       - name: Generate an opaque request identifier
         id: request
         env:
