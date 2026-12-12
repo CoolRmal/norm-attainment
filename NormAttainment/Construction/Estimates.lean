@@ -14,7 +14,7 @@ Statements, in terms of the definitions of this development, of
 * (low:four): the three `ℓ_4` bounds by `‖x‖` (`sum_blockSup_pow_four_le`,
   `sum_weakSup_pow_four_le`, `sum_rootSup_pow_four_le`);
 * (low:upper): `‖∑_{i ≤ k} x_i‖ ≤ 20 k^{3/4}` for successive finite vectors in the unit ball
-  (`norm_sum_successive_le`);
+  (`norm_sum_successive_le`, proved in `Construction/Upper.lean`);
 * the pruning lemma of Section 2.7: a norming atom with footprint far to the right
   (`exists_atom_footprint_after`).
 -/
@@ -712,13 +712,6 @@ theorem sum_rootSup_pow_four_le (N : Finset ℕ) (y : Space 𝕜 S) :
     (fun K (ρ : Record 𝕜) => (∑ k ∈ Finset.range K, recordBlockSup S ρ k y ^ 4) ^ (1 / 4 : ℝ))
     (fun K ρ => Real.rpow_nonneg (Finset.sum_nonneg fun k _ => by positivity) _)
     (by positivity) hM
-
-/-- **(low:upper)**: for finite vectors `x_1, …, x_k` in the unit ball with successive support
-intervals, `‖∑_i x_i‖ ≤ 20 k^{3/4}`. -/
-theorem norm_sum_successive_le {k : ℕ} (x : Fin k → ℕ →₀ 𝕜) (hx : ∀ i, ‖ι 𝕜 S (x i)‖ ≤ 1)
-    (hs : SuccessiveSupports S x) :
-    ‖ι 𝕜 S (∑ i, x i)‖ ≤ 20 * (k : ℝ) ^ (3 / 4 : ℝ) := by
-  sorry
 
 /-! ### Pruning (Section 2.7) -/
 
