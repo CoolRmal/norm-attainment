@@ -1,6 +1,10 @@
 module
 
 public import NormAttainment.Nuclear.Defs
+public import NormAttainment.Nuclear.Cx.Basic
+public import NormAttainment.Nuclear.Cx.Model
+public import NormAttainment.Nuclear.Cx.Transfer
+public import NormAttainment.Nuclear.Cx.L1
 
 /-!
 # Complexification (any `RCLike 𝕜`)
@@ -11,6 +15,21 @@ sequence `γₖ ∈ B_{X*}` and put `Φ(x, y) = (γₖ x + I γₖ y)ₖ ∈ ℓ
 `I ≠ 0`, and `Z ≅ X` when `I = 0`. The structure `IsComplexification` records what the transfer
 arguments use. The isometric copy of `ℓ₁(ℝ)` becomes a `𝕜`-linear copy of `ℓ₁(𝕜)` with
 constants `1/2` and `1` (`exists_l1`); `Renorm.lean` makes it isometric.
+
+## Proofs
+
+The work is done in `Cx/`, for the weaker structure `IsCxDecomp` (`Cx/Basic.lean`: the fields
+of `IsComplexification` except `norm_le` and `extend`, which follow from the others).
+
+* `exists_isComplexification`: the `ℓ∞` model `Cx/Model.lean` is an `IsCxDecomp`
+  (`exists_isCxDecomp`); `norm_le` is the triangle inequality with `‖I‖ ≤ 1`, and `extend` is
+  `IsCxDecomp.exists_extend`: `g z = f (Re z) + I f (Im z)`, where `Re z`, `Im z` are the parts
+  of the (unique) decomposition `z = ι (Re z) + I ι (Im z)`; `‖g‖ ≤ ‖f‖` because
+  `|g z|² = f (Re (conj (g z) z)) ≤ ‖f‖ ‖g z‖ ‖z‖`.
+* `IsComplexification.isGood`: `IsCxDecomp.isGood` (`Cx/Transfer.lean`).
+* `IsComplexification.exists_l1`: `IsCxDecomp.exists_l1` (`Cx/L1.lean`). The upper bound
+  `‖J a‖ ≤ ‖a‖` uses the `𝕜`-linearity of `J` (`J a = ∑ aₖ J eₖ` with `‖J eₖ‖ = 1`), not
+  `norm_le`, which would only give `‖J a‖ ≤ ‖Re a‖ + ‖Im a‖`.
 -/
 
 @[expose] public section
@@ -40,12 +59,34 @@ structure IsComplexification (𝕜 : Type*) [RCLike 𝕜] (X : Type*) [NormedAdd
   extend : ∀ f : StrongDual ℝ X, ∃ g : StrongDual 𝕜 Z, ‖g‖ ≤ ‖f‖ ∧
     ∀ x y : X, g (ι x + (RCLike.I : 𝕜) • ι y) = (f x : 𝕜) + RCLike.I * (f y : 𝕜)
 
+/-- A complexification has the decomposition properties `IsCxDecomp`. -/
+theorem IsComplexification.isCxDecomp {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] {Z : Type*} [NormedAddCommGroup Z] [NormedSpace 𝕜 Z] {ι : X → Z}
+    (hc : IsComplexification 𝕜 X Z ι) : IsCxDecomp 𝕜 X Z ι :=
+  ⟨hc.map_add, hc.map_smul, hc.norm_map, hc.surj, hc.le_norm⟩
+
+/-- Conversely, the decomposition properties give a complexification (`norm_le` from the
+triangle inequality, `extend` from `IsCxDecomp.exists_extend`). -/
+theorem IsCxDecomp.isComplexification {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℝ X] {Z : Type*} [NormedAddCommGroup Z] [NormedSpace 𝕜 Z] {ι : X → Z}
+    (hd : IsCxDecomp 𝕜 X Z ι) : IsComplexification 𝕜 X Z ι where
+  map_add := hd.map_add'
+  map_smul := hd.map_smul'
+  norm_map := hd.norm_map'
+  surj := hd.surj'
+  norm_le := hd.norm_le
+  le_norm := hd.le_norm'
+  extend f := by
+    obtain ⟨g, hg, -, hg'⟩ := hd.exists_extend f
+    exact ⟨g, hg, hg'⟩
+
 /-- Existence of the complexification, in `Type u` for `𝕜 : Type u`, via `ℓ∞(ℕ; 𝕜)`. -/
 theorem exists_isComplexification (𝕜 : Type u) [RCLike 𝕜] (X : Type*) [NormedAddCommGroup X]
     [NormedSpace ℝ X] [TopologicalSpace.SeparableSpace X] :
     ∃ (Z : Type u) (_ : NormedAddCommGroup Z) (_ : NormedSpace 𝕜 Z) (ι : X → Z),
       IsComplexification 𝕜 X Z ι := by
-  sorry
+  obtain ⟨Z, _, _, ι, hd⟩ := exists_isCxDecomp 𝕜 X
+  exact ⟨Z, inferInstance, inferInstance, ι, hd.isComplexification⟩
 
 variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   {Z : Type*} [NormedAddCommGroup Z] [NormedSpace 𝕜 Z] {ι : X → Z}
@@ -55,14 +96,14 @@ uniform scalar-plus-nuclear bound (constant `2C`; `T` restricts to `ι ∘ T₁ 
 `‖Tᵢ‖ ≤ ‖T‖`, and real rank-one terms complexify with the same cost) and the bad projections
 (constant `2K`) pass from `X` to its complexification. -/
 theorem IsComplexification.isGood (hX : IsGood ℝ X) (hc : IsComplexification 𝕜 X Z ι) :
-    IsGood 𝕜 Z := by
-  sorry
+    IsGood 𝕜 Z :=
+  hc.isCxDecomp.isGood hX
 
 /-- The real isometric copy of `ℓ₁` gives `J : ℓ₁(𝕜) → Z`, `J a = ι (j (re a)) + I ι (j (im a))`,
 with `‖a‖/2 ≤ ‖J a‖ ≤ ‖a‖`. -/
 theorem IsComplexification.exists_l1 (hc : IsComplexification 𝕜 X Z ι)
     (j : lp (fun _ : ℕ => ℝ) 1 →ₗᵢ[ℝ] X) :
-    ∃ J : lp (fun _ : ℕ => 𝕜) 1 →L[𝕜] Z, ∀ a, ‖a‖ / 2 ≤ ‖J a‖ ∧ ‖J a‖ ≤ ‖a‖ := by
-  sorry
+    ∃ J : lp (fun _ : ℕ => 𝕜) 1 →L[𝕜] Z, ∀ a, ‖a‖ / 2 ≤ ‖J a‖ ∧ ‖J a‖ ≤ ‖a‖ :=
+  hc.isCxDecomp.exists_l1 j
 
 end NormAttainment.Nuclear
