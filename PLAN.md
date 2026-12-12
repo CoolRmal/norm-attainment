@@ -165,3 +165,8 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
 * 2026-12-12: reflexivity of `X` reduced (`wt/cdefs`, 7e83e14): `countable_V`,
   `exists_atomEval_norming`, `exists_weakTendsto_of_approx`, `exists_weakTendsto_subseq_atomEval`;
   `isReflexive_space` now rests only on the criterion and `exists_escape_decomposition`.
+* 2026-12-12: reflexivity criterion merged (`wt/reflcrit`): `isReflexive_of_norming_of_weakSeqCompact`
+  proved (standard axioms) via `Basic/ReflexiveCriterion/{Closure,Measure}.lean`: `V ∪ I • V`,
+  Fréchet–Urysohn on the dual ball (`WeakDual.metrizable_of_isCompact`), continuity of `Φ ∈ X**`
+  on the weak-star closure `K`, Bochner integrals `∫ ± k dν` in `X*` commuting with `Φ`,
+  Hahn–Banach in `C(K, ℝ)`.
