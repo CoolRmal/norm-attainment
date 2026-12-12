@@ -548,20 +548,22 @@ All error terms with $Ku, Ke, v' \circ K, e'^* \circ K$ tend to zero since $n_i 
 ## 13. Leaves (Lean declarations with `sorry`)
 
 Directory `NormAttainment/Renorming/Perturb/`. Difficulty: S (≤ 100 lines), M (100–300),
-L (300–600).
+L (300–600). Status as of commit `2a12c06` on `wt/perturb`: every leaf in `Param.lean`,
+`LocalTest.lean`, `Drop.lean`, `Scheme.lean` and `Gain.lean` is proved (marked "done"); the
+leaves in `Families.lean` and `Exclude.lean` are open.
 
 | Leaf | Blueprint | Difficulty |
 |---|---|---|
-| `Param.exists_conv_subseq` (`Param.lean`) | §2.3 | S |
-| `Param.IsParam.of_conv` (`Param.lean`) | §2.4 | M |
-| `Param.tendsto_apply_of_defining`, `Param.tendsto_W_of_conv` (`Param.lean`) | §2.2 | S |
-| `Param.norm_c_sub_le`, `Param.norm_W_sub_le`, `Param.abs_H_sub_le` (`Param.lean`) | §2.2 | S |
-| `exists_localTest₁` (`LocalTest.lean`) | §3.1 | M |
-| `localTest₂_c`, `localTest₂_f` (`LocalTest.lean`) | §3.2 | M |
-| `localTest₂_a` (`LocalTest.lean`) | §3.3 | M |
-| `exists_drop` (`Drop.lean`) | §4 | M |
-| `Families.norm_Y_le`, `Families.dual_G_le` (`Scheme.lean`) | §8.1 | M |
-| `Families.norm_G_Y_le_one` (`Scheme.lean`) | §8.2 | L |
+| `Param.exists_conv_subseq` (`Param.lean`) | §2.3 | S, done |
+| `Param.IsParam.of_conv` (`Param.lean`) | §2.4 | M, done |
+| `Param.tendsto_apply_of_defining`, `Param.tendsto_W_of_conv` (`Param.lean`) | §2.2 | S, done |
+| `Param.norm_c_sub_le`, `Param.norm_W_sub_le`, `Param.abs_H_sub_le` (`Param.lean`) | §2.2 | S, done |
+| `exists_localTest₁` (`LocalTest.lean`) | §3.1 | M, done |
+| `localTest₂_c`, `localTest₂_f` (`LocalTest.lean`) | §3.2 | M, done |
+| `localTest₂_a` (`LocalTest.lean`) | §3.3 | M, done |
+| `exists_drop` (`Drop.lean`) | §4 | M, done |
+| `Families.norm_Y_le`, `Families.dual_G_le` (`Scheme.lean`) | §8.1 | M, done |
+| `Families.norm_G_Y_le_one` (`Scheme.lean`) | §8.2 | L, done |
 | `exists_partition` (`Families.lean`) | §6 | M |
 | `exists_residual_seq` (`Families.lean`) | §7.2 | L |
 | `exists_mazur` (`Families.lean`) | §7.2 | L |
@@ -569,9 +571,9 @@ L (300–600).
 | `ResidualFamily.exists_allowed` (`Families.lean`) | §7.3 | M |
 | `exists_code_seq` (`Families.lean`) | §7.4 | M |
 | `exists_families` (`Families.lean`) | §7.5 | L |
-| `tendsto_dual_comp_of_isCompactOperator`, `Families.tendsto_K_terms` (`Gain.lean`) | §7.1 | S |
-| `Families.gain` (`Gain.lean`) | §10 | L |
-| `Families.compare` (`Gain.lean`) | §11.6 | L |
+| `tendsto_dual_comp_of_isCompactOperator`, `Families.tendsto_K_terms` (`Gain.lean`) | §7.1 | S, done |
+| `Families.gain` (`Gain.lean`) | §10 | L, done |
+| `Families.compare` (`Gain.lean`) | §11.6 | L, done |
 | `Standing.exists_selection` (`Exclude.lean`) | §11.1 | L |
 | `Standing.not_large_old` (`Exclude.lean`) | §11.2 | M |
 | `Standing.not_newCase_bdd` (`Exclude.lean`) | §11.4 | M |
@@ -579,6 +581,17 @@ L (300–600).
 | `Standing.not_newCase_ne`, `Standing.not_newCase_pos` (`Exclude.lean`) | §11.7 | M |
 | `Standing.not_newCase_zero` (`Exclude.lean`) | §11.7 | L |
 | `Standing.not_newCase` (`Exclude.lean`) | §11.3 | M |
+
+Implementation notes for the proved leaves. The size and pairing estimates use the sharper
+bound $\|\beta_c\| \le 1 + \|\beta_c - 1\| \le 1 + 3\sqrt\gamma/1000 \le 2$
+(`Partition.norm_β_le_two`, from $|\beta_c - 1| \le (r + 2\gamma)/\rho$ and `Choice`) instead of
+$2/\rho$; the pairing is split as `Families.norm_main_le` (the four terms without codes, cases
+$n = n'$, $n' < n$, $n < n'$) plus the code terms. The drop is proved through the quantitative
+lemma `le_sub_of_ukk_drop` with $\kappa = (r/480)\min(\rho_N(r/24), \rho_{N^*}(r/24))$. The
+comparison writes $G_{\ell'}(TY_\ell) - AA'\tau = AA'(c E_p + E_K + E_9)$ with the primal error
+$E_p$ ($\le 14\eta + 15\varepsilon$), the compact part $E_K$ and the change of representative
+$E_9$ ($\le 6\varepsilon$), where $\varepsilon = 0$ if $m = m'$ and $\varepsilon = r$
+otherwise.
 
 Proved from the leaves: `exists_localTest₂` (§3.4), the properties (N1)–(N5) of the new norm
 (`Families.newNorm_Y_le_one`, `Families.dual_newNorm_G_le_one`, `Families.newNorm_le`,

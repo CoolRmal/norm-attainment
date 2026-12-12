@@ -23,6 +23,26 @@ M. I. Ostrovskii in *Some open problems on functional analysis and function theo
 reflexive space with the scalar-plus-compact property exists, and whether $\mathcal L(X)$ can be
 reflexive for an infinite-dimensional $X$, are also open questions in the literature.
 
+## The second statement (scalar plus nuclear)
+
+At the maintainers' request the repository also formalizes the main theorem and the
+supplementary checks of a second unrefereed draft produced with ChatGPT, *A proposed
+construction of a Banach space with the scalar-plus-nuclear property* (12 December 2026).
+[`Challenge.lean`](Challenge.lean) states (`exists_scalar_plus_nuclear`), over $\mathbb R$ and
+over $\mathbb C$, that there is a separable, infinite-dimensional Banach space $X$ with the Schur
+property and a constant $C$ such that
+
+* every bounded operator $T$ on $X$ is, in exactly one way, $T=\lambda I+S$ with $S$ nuclear,
+  and $\lvert\lambda\rvert+\nu(S)\le C\lVert T\rVert$ ($\nu$ the nuclear norm);
+* the compact, the approximable and the nuclear operators on $X$ coincide;
+* $X$ fails the approximation property;
+
+and (`exists_scalar_plus_nuclear_real`) that over $\mathbb R$ such a space can moreover contain
+$\ell_1$ isometrically. The existence of an infinite-dimensional space with the first property is
+Problem 2 of G. Pisier, *Finite rank projections on Banach spaces and a conjecture of
+Grothendieck*, Proceedings of the ICM (Warsaw 1983), §5; it is described as open in A. Zsák's
+feature on the Argyros–Haydon space (EMS Newsletter, December 2018).
+
 ## Status
 
 The statement is fixed. The proof is being developed; [`PLAN.md`](PLAN.md) lists the modules and

@@ -83,31 +83,51 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
 * [~] R5 `Renorming/Perturb/*.lean`: every bad set is nowhere dense (local test, the drop
   (renorm:drop), regions and cells, the finite families via Mazur's lemma, the new unit ball,
   the gain (renorm:gain), and the exclusion of large evaluations). This is the heart of
-  Section 3.
+  Section 3. Proved: LocalTest, Drop, Scheme, Gain, Param, Families, Statement (from the
+  leaves). Open: the 9 leaves of `Exclude.lean` (`wt/exclude`).
 * [x] R6 `Renorming/Main.lean`: Baire category and the renormed type.
 
 ## Part C: the space of Section 2 (`Construction/`)
 
-* [ ] C1 parameters: labels, `ε_n, p_n, D_n, τ_n, d_n`, root and block label sets with
+* [x] C1 parameters: labels, `ε_n, p_n, D_n, τ_n, d_n`, root and block label sets with
   (low:grow), `b_L, s_L, t_L`, the countable subfield `F₀`.
 * [x] C2 initial data (`Construction/Walsh*.lean`): levels `J_t` of size `4^t`; Sylvester
   Hadamard matrices, a column permutation with small row correlations on both column sets
   (counting with the central binomial coefficient and a Rademacher tail bound), column signs for
   the cross-level correlations; the vectors `u_{ti}`, functionals `v_{ti}`, `|v(u)| ≤ 1` on the
   initial data and the identity (low:walsh).
-* [ ] C3 atoms: the record operation (codes on formal prefixes, defined before atoms), the
+* [x] C3 atoms: the record operation (codes on formal prefixes, defined before atoms), the
   additional operation (low:group) with (low:left), assigned intervals and footprints, deletions.
-* [ ] C4 the norm `‖x‖ = sup_{v ∈ V} |v x|` on finitely supported vectors and the completion `X`;
+* [x] C4 the norm `‖x‖ = sup_{v ∈ V} |v x|` on finitely supported vectors and the completion `X`;
   initial families in the unit balls, coordinate projections bounded, separability, infinite
   dimension.
-* [ ] C5 basic estimates: (low:q), (low:C), (low:full), (low:four).
-* [ ] C6 Lemma `low:escape` and reflexivity of `X`.
-* [ ] C7 the selection (low:select) and Lemma `low:one`.
-* [ ] C8 the signed sums (low:ind).
-* [ ] C9 operators: (low:legal), the scalar `λ`, (low:escapeop), `T - λ I` compact.
-* [ ] C10 the tensor `z = lim z_t`.
-* [ ] C11 the upper estimate (low:upper) and the two uniformly Kadec–Klee norms.
-* [ ] C12 `Construction/Main.lean`: assembly.
+* [x] C5 basic estimates: (low:q), (low:C), (low:full), (low:four).
+* [~] C6 Lemma `low:escape` and reflexivity of `X`.
+* [~] C7 the selection (low:select) and Lemma `low:one`.
+* [~] C8 the signed sums (low:ind).
+* [x] C9 operators: (low:legal), the scalar `λ`, (low:escapeop), `T - λ I` compact (from C6, C8).
+* [x] C10 the tensor `z = lim z_t`.
+* [x] C11 the upper estimate (low:upper) and the two uniformly Kadec–Klee norms.
+* [x] C12 `Construction/Main.lean`: assembly.
+
+## Part N: the scalar-plus-nuclear space (`Nuclear/`, second draft)
+
+Source: `~/Documents/ChatGPT/BanachSpaceGeometry/ScalarPlusNuclear.tex` (*A proposed construction
+of a Banach space with the scalar-plus-nuclear property*, research draft, 12 December 2026; not
+part of the repository). Targets: `exists_scalar_plus_nuclear` (any `RCLike 𝕜`: Schur property,
+`T = c I + S` with `S` nuclear and `|c| + ν(S) ≤ C ‖T‖`, uniqueness, compact = approximable =
+nuclear, failure of the approximation property) and `exists_scalar_plus_nuclear_real` (the same
+over `ℝ` plus an isometric copy of `ℓ₁`), stated in `Challenge.lean` and, word for word, in
+`Nuclear/Main.lean`. Draft structure: §2 a quantity preserved by small pushouts (Pisier), §3 two
+estimates on the sign cube, §4 a simultaneous extension of two arrays (Proposition `sim`), §5 the
+norming pair `(X, Y)` by iteration (Schur property), §6 extracting a single scalar
+(Proposition `scalar`), §7 nuclearity and complexification (`X_ℂ` with
+`‖x + i y‖ = sup_θ ‖x cos θ + y sin θ‖`), §8 three checks (free copies of `ℓ₁`, failure of the
+approximation property). Blueprint and decomposition: to be written on `wt/nuclear`.
+
+* [ ] N0 general facts: nuclear ⇒ approximable ⇒ compact; identity not compact; AP ⇒ zero
+  trace of nuclear representations of `0`; transfer along complexification.
+* [ ] N1–N7 following the blueprint.
 
 ## Log
 
@@ -148,3 +168,45 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
   (gauge of `closedAbsConvexHull 𝕜 S`), its unit ball, bipolar and dual-norm formulas, distance
   bounds, and the draft's perturbed norm `N.perturb V U` with unit ball the closed absolutely
   convex hull of `(B ∩ V°) ∪ U`.
+* 2026-12-12: Section 2 audit (independent agent, `scratch/audit-section2.md`, not committed):
+  correct, only presentation gaps (iteration invariant of low:escape is a convex combination of
+  lists; "one entry per record"; implicit size conditions such as `L > 10^22`).
+* 2026-12-12: Part C foundation merged (`wt/cdefs`): parameters and labels, levels, records with
+  injective prefix codes, atoms (`V`, `V_induction`), the space `X` (closure in `ℓ_∞(V)`), the
+  tensor `z` (`hasScalarTrace_space`), (low:q), (low:full), the three `ℓ_4` bounds of
+  (low:four), the pruning lemma of Section 2.7, `weakTendsto_atomEval_of_escaping`. Eleven
+  `sorry`s remain in `Construction/` (select, one block, signed sums, escape decomposition,
+  reflexivity, legal entries, escapeop, scalar plus compact, upper estimate, two UKK norms).
+  Reflexivity goes through the new criterion `isReflexive_of_norming_of_weakSeqCompact`
+  (`Basic/ReflexiveCriterion.lean`, measures instead of Eberlein–Šmulian/Krein–Šmulian).
+  Workers: `wt/reflcrit` (criterion), `wt/blocks` (select, one block, low:ind), `wt/escape`
+  (escape decomposition, reflexivity), `wt/operators` (legal, escapeop, scalar plus compact),
+  `wt/perturb` (R5).
+* 2026-12-12: reflexivity of `X` reduced (`wt/cdefs`, 7e83e14): `countable_V`,
+  `exists_atomEval_norming`, `exists_weakTendsto_of_approx`, `exists_weakTendsto_subseq_atomEval`;
+  `isReflexive_space` now rests only on the criterion and `exists_escape_decomposition`.
+* 2026-12-12: reflexivity criterion merged (`wt/reflcrit`): `isReflexive_of_norming_of_weakSeqCompact`
+  proved (standard axioms) via `Basic/ReflexiveCriterion/{Closure,Measure}.lean`: `V ∪ I • V`,
+  Fréchet–Urysohn on the dual ball (`WeakDual.metrizable_of_isCompact`), continuity of `Φ ∈ X**`
+  on the weak-star closure `K`, Bochner integrals `∫ ± k dν` in `X*` commuting with `Φ`,
+  Hahn–Banach in `C(K, ℝ)`.
+* 2026-12-12: R5 blueprint (`blueprint/Perturb.md`, `wt/perturb`): the draft's argument is
+  correct in its architecture; reconstructions recorded in its §0 (no projective norm: (gain) as
+  an inequality on operators; quantitative local test from the uniform rotundity; primal
+  inequality instead of the bipolar theorem; refined case analysis; uniform weak nullity of codes
+  along region numbers; explicit constants collected in `Choice`). Skeleton: 27 leaves in
+  `Renorming/Perturb/{LocalTest,Drop,Scheme,Gain,Families,Exclude}.lean`, assembled into
+  `exists_near_not_isBad`. Owners: `wt/perturb` (LocalTest, Drop, Scheme, Gain), `wt/families`
+  (Families), `wt/exclude` (Exclude). Partial merges: (low:select) and counting (`wt/blocks`),
+  (low:legal) and (low:escapeop) (`wt/operators`).
+* 2026-12-12: second target added at the user's request: Theorems 2 and 3 (scalar plus nuclear,
+  Pisier's ICM 1983 Problem 2) in `Challenge.lean`, `Nuclear/Main.lean` and `comparator.json`.
+  Operators of Section 2 merged (`wt/operators`): every operator on the space of Theorem 1 is a
+  scalar plus a compact operator, modulo (low:ind) and the escape decomposition.
+* 2026-12-12: merged `wt/ukk` ((low:upper) in `Construction/Upper.lean` via Hölder over pairs
+  with exponents 4/3 and 4; the equivalent UKK norm with `‖x‖ ≤ |x|₁ ≤ 10 ‖x‖`; the weak-star UKK
+  dual norm with constant 22 in place of `20 (∑ k⁻²)^{1/8}`), `wt/perturb` (LocalTest, Drop with
+  `κ = (r/480) min(ρ_N(r/24), ρ_{N*}(r/24))`, Scheme, Gain; compactness and injectivity of `J`
+  and `b < 1/10` turn out to be unused in R5) and `wt/families` (absolute Mazur lemma in
+  `C(B_{X*})`, region and cell recursion). Open for Theorem 1: (low:one) and (low:ind)
+  (`wt/blocks`), the escape decomposition (`wt/escape`), `Exclude.lean` (`wt/exclude`).
