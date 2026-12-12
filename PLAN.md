@@ -90,7 +90,7 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
 
 * [ ] C1 parameters: labels, `ε_n, p_n, D_n, τ_n, d_n`, root and block label sets with
   (low:grow), `b_L, s_L, t_L`, the countable subfield `F₀`.
-* [ ] C2 initial data (`Construction/Walsh*.lean`): levels `J_t` of size `4^t`; Sylvester
+* [x] C2 initial data (`Construction/Walsh*.lean`): levels `J_t` of size `4^t`; Sylvester
   Hadamard matrices, a column permutation with small row correlations on both column sets
   (counting with the central binomial coefficient and a Rademacher tail bound), column signs for
   the cross-level correlations; the vectors `u_{ti}`, functionals `v_{ti}`, `|v(u)| ≤ 1` on the
@@ -119,3 +119,13 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
   proved, with extra helpers `WeakTendsto.comp_tendsto`, `norm_inclusionInDoubleDual`,
   `WeakTendsto.exists_norm_le`, `exists_dual_forall_mem_eq_zero`,
   `separableSpace_of_separableSpace_dual`.
+* 2026-12-12: C2 merged (`wt/walsh`): `exists_walshData` proved with `T = 16`. Deviation from the
+  draft: instead of a uniformly random column permutation of Sylvester's matrix (balanced
+  arrangements, central binomial coefficient), rows and columns are labelled by
+  `(ZMod 2)^{2t} × (ZMod 2)^3`, the `M` columns of `p` are the graph `(x, v x)` of a random
+  `v : (ZMod 2)^{2t} → (ZMod 2)^3` and the `4 M` columns of `q` are `(x, v x + (1, d))`,
+  `d ∈ (ZMod 2)^2`; products of distinct rows are then `∑ x, (-1)^{b·x + c·v x}` (times a sum of
+  four signs for `q`), zero for `c = 0` and a Rademacher sum in `v` for `c ≠ 0`. Chernoff
+  counting bound and union bounds as planned; the column signs of `p (t + 1)` give `cross`.
+  Helpers live in `NormAttainment.Walsh` (short names `P`, `Q`, `Row`, `chi`, `sgn`, `T₀`: do not
+  open that namespace elsewhere).
