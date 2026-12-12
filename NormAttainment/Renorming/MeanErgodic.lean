@@ -82,8 +82,8 @@ theorem cesaro_apply_of_fixed {x : X} (hx : S x = x) (n : ℕ) : cesaro S n x = 
     intro k
     induction k with
     | zero => simp
-    | succ k ih => rw [pow_succ, ContinuousLinearMap.mul_apply, hx, ih]
-  rw [cesaro, ContinuousLinearMap.smul_apply, ContinuousLinearMap.sum_apply]
+    | succ k ih => rw [pow_succ, mul_apply_eq_comp, hx, ih]
+  rw [cesaro, smul_apply, sum_apply]
   simp_rw [hk]
   rw [Finset.sum_const, Finset.card_range, ← Nat.cast_smul_eq_nsmul 𝕜, Nat.cast_add,
     Nat.cast_one, inv_smul_smul₀ (natCast_add_one_ne_zero n)]
@@ -101,7 +101,7 @@ theorem tendsto_inv_natCast_add_one_smul {C : ℝ} (hS : ∀ k, ‖S ^ k‖ ≤ 
 theorem tendsto_cesaro_one_sub {C : ℝ} (hS : ∀ k, ‖S ^ k‖ ≤ C) (y : X) :
     Tendsto (fun n => cesaro S n ((1 - S) y)) atTop (𝓝 0) := by
   have : ∀ n, cesaro S n ((1 - S) y) = ((n : 𝕜) + 1)⁻¹ • (y - (S ^ (n + 1)) y) := fun n => by
-    rw [← ContinuousLinearMap.mul_apply, cesaro_mul_one_sub]
+    rw [← mul_apply_eq_comp, cesaro_mul_one_sub]
     simp
   simp_rw [this]
   exact tendsto_inv_natCast_add_one_smul hS y
@@ -153,7 +153,7 @@ theorem exists_fixed_tendsto_cesaro [TopologicalSpace.SeparableSpace X] (hX : Is
       have : ∀ n, ((1 : X →L[𝕜] X) - S) (cesaro S n x) =
           ((n : 𝕜) + 1)⁻¹ • (x - (S ^ (n + 1)) x) := by
         intro n
-        rw [← ContinuousLinearMap.mul_apply, one_sub_mul_cesaro]
+        rw [← mul_apply_eq_comp, one_sub_mul_cesaro]
         simp
       simp_rw [this]
       exact (tendsto_inv_natCast_add_one_smul hS x).comp hφ.tendsto_atTop
@@ -167,7 +167,7 @@ theorem exists_fixed_tendsto_cesaro [TopologicalSpace.SeparableSpace X] (hX : Is
       (u := fun n => x - cesaro S (φ n) x) (fun n => ?_) ((WeakTendsto.const x).sub hy)
     refine Submodule.le_topologicalClosure _ ⟨cesaroAux S (φ n) x, ?_⟩
     show ((1 : X →L[𝕜] X) - S) (cesaroAux S (φ n) x) = x - cesaro S (φ n) x
-    rw [← ContinuousLinearMap.mul_apply, ← one_sub_cesaro]
+    rw [← mul_apply_eq_comp, ← one_sub_cesaro]
     rfl
   refine ⟨y, hfix, ?_⟩
   have h := tendsto_cesaro_of_mem_closure hS hxy
@@ -186,11 +186,11 @@ theorem tendsto_apply_of_mem_projTensor {A : ℕ → X →L[𝕜] X} {P : X →L
   let V : Submodule 𝕜 (StrongDual 𝕜 (X →L[𝕜] X)) :=
     { carrier := {w | Tendsto (fun n => w (A n)) atTop (𝓝 (w P))}
       add_mem' := fun {a b} ha hb => by
-        simpa only [Set.mem_setOf_eq, ContinuousLinearMap.add_apply] using
+        simpa only [Set.mem_ofPred_eq, add_apply] using
           (show Tendsto _ _ _ from ha).add (show Tendsto _ _ _ from hb)
       zero_mem' := by simp
       smul_mem' := fun c a ha => by
-        simpa only [Set.mem_setOf_eq, ContinuousLinearMap.smul_apply, smul_eq_mul] using
+        simpa only [Set.mem_ofPred_eq, smul_apply, smul_eq_mul] using
           (show Tendsto _ _ _ from ha).const_mul c }
   have hV : IsClosed (V : Set (StrongDual 𝕜 (X →L[𝕜] X))) := by
     have heq : Equicontinuous (fun n (w : StrongDual 𝕜 (X →L[𝕜] X)) => w (A n)) := by

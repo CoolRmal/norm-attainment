@@ -16,6 +16,8 @@ a Baire space.
 * `EquivNorm.le_exp_dist_mul`: `N x ≤ exp (d(N, M)) * M x`.
 * `EquivNorm.le_exp_mul_of_dist_le`, `EquivNorm.le_exp_mul_of_dist_lt`.
 * `EquivNorm.dist_le_log_of_le`: `M ≤ N ≤ K M` gives `d(N, M) ≤ log K`.
+* `EquivNorm.le_two_mul_of_dist_ref_lt_log_two`: norms in the ball of radius `log 2` about the
+  given norm are within a factor `2` of it.
 * instances `MetricSpace`, `CompleteSpace`, `BaireSpace`.
 -/
 
@@ -216,6 +218,14 @@ instance : CompleteSpace (EquivNorm 𝕜 E) :=
     isClosed_range_logRatio.isComplete
 
 example : BaireSpace (EquivNorm 𝕜 E) := inferInstance
+
+/-- Norms at distance less than `log 2` from the given norm are within a factor `2` of it. -/
+theorem le_two_mul_of_dist_ref_lt_log_two {N : EquivNorm 𝕜 E} (h : dist N (ref 𝕜 E) < log 2)
+    (x : E) : N x ≤ 2 * ‖x‖ ∧ ‖x‖ ≤ 2 * N x := by
+  have h1 := le_exp_mul_of_dist_lt h x
+  have h2 := le_exp_mul_of_dist_lt' h x
+  rw [exp_log two_pos, ref_apply] at h1 h2
+  exact ⟨h1, h2⟩
 
 end EquivNorm
 

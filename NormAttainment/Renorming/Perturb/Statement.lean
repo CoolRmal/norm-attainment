@@ -14,9 +14,13 @@ subsections "A local test", "Two partitions and the choice of scales", "The fini
 ## Conventions
 
 * The reference norm `‖·‖₀` of the draft is the given norm `‖·‖` of `X`
-  (`EquivNorm.ref 𝕜 X`), and all norms are taken in the open set of norms at distance less than
-  `log 2` from it. The metric on norms is `d(N, M) = sup_{x ≠ 0} |log (N x / M x)|`
-  (`EquivNorm.dist_le_iff`).
+  (`EquivNorm.ref 𝕜 X`), and the preliminary norm is taken in the open set of norms at distance
+  less than `log 2` from it, so that `N x ≤ 2 ‖x‖` and `‖x‖ ≤ 2 N x`
+  (`EquivNorm.le_two_mul_of_dist_ref_lt_log_two`). The metric on norms is
+  `d(N, M) = sup_{x ≠ 0} |log (N x / M x)|` (`EquivNorm.dist_le_iff`,
+  `EquivNorm.le_exp_mul_of_dist_lt`, `EquivNorm.dist_le_log_of_le`).
+* Dual norms, operator norms and attainment: `EquivNorm.dual`, `EquivNorm.opNorm`,
+  `EquivNorm.IsAttaining` (`NormAttainment.Renorming.Norms.Dual`).
 * The preliminary norm `N` satisfies the generic preliminary properties of
   `NormAttainment.Renorming.Generic.Main`: `N` is uniformly Kadec–Klee for weak convergence,
   `N*` (`N.dual`) is uniformly Kadec–Klee for weak-star convergence, and `N` satisfies the
@@ -37,7 +41,8 @@ subsections "A local test", "Two partitions and the choice of scales", "The fini
    `{(y, g, g y)}` with `N x ≤ 1 - θ` and `|W(p)(T)| ≥ 1 - s`, `W(p) = x ⊗ f + (a - f x) z`,
    lies in `𝒫 = {N x, N* f, |a| ≤ 1 - ρ, |a - f x| ≥ ρ}` (dual uniform Kadec–Klee property for
    the first bounds, (renorm:rot) together with (renorm:sep) and `d(N, ‖·‖₀) < log 2` for
-   `|a| ≤ 1 - ρ`).
+   `|a| ≤ 1 - ρ`: there `N(K_i y_i) ≥ 4 b - o(1)`, hence `‖K_i y_i‖ ≥ 2 b - o(1) ≥ b` and
+   `‖y_i‖ ≤ 2 ≤ 4`, so (renorm:sep) applies).
 2. *Two partitions and the choice of scales.* `H(p) = 1 - (‖x‖ + ‖f‖) / 20` drops by
    `κ(r)` along sequences of parameters escaping `r / 4`-balls (renorm:drop); scales
    `δ, γ, r, κ, d, η` are chosen in this order; `𝒫` is partitioned into regions of diameter
