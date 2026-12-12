@@ -63,6 +63,8 @@ with only the standard axioms.
 * [`comparator.json`](comparator.json): the Comparator configuration (two targets,
   `NormAttainment.exists_reflexive_space_every_operator_attains_norm` and
   `NormAttainment.exists_scalar_plus_nuclear`, standard axioms only).
+* [`comparator-theorem1.json`](comparator-theorem1.json): the same configuration restricted to
+  Theorem 1, which is proved; the manual workflow takes either file as its `comparator_config`.
 
 ## Checking
 

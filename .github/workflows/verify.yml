@@ -12,6 +12,14 @@ on:
         required: true
         type: boolean
         default: true
+      comparator_config:
+        description: Comparator configuration (comparator.json lists every target; comparator-theorem1.json only Theorem 1)
+        required: true
+        type: choice
+        default: comparator.json
+        options:
+          - comparator.json
+          - comparator-theorem1.json
       preflight:
         description: Run Palomar's full mechanical preflight
         required: true
@@ -79,7 +87,9 @@ jobs:
           sudo apt-get install -y -qq bubblewrap >/dev/null
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run sandboxed Comparator
-        run: ./scripts/verify-comparator.sh
+        env:
+          COMPARATOR_CONFIG: ${{ inputs.comparator_config }}
+        run: ./scripts/verify-comparator.sh --config "$COMPARATOR_CONFIG"
 
   preflight-inputs:
     name: Identify the full mechanical preflight
@@ -116,4 +126,4 @@ jobs:
       request_id: ${{ needs.preflight-inputs.outputs.request_id }}
       mode: full
       execution_profile: palomar-standard-v1
-      options: ${{ format('{{"comparator_config_path":"comparator.json","authorization_relationship":{0}}}', toJSON(inputs.authorization_relationship)) }}
+      options: ${{ format('{{"comparator_config_path":{0},"authorization_relationship":{1}}}', toJSON(inputs.comparator_config), toJSON(inputs.authorization_relationship)) }}
