@@ -756,7 +756,8 @@ theorem pair_eq_zero_of_hi_le {f y : ℕ →₀ 𝕜} {l : ℕ} {J : LevelInterv
 
 /-- **Pruning a record atom**: deleting the retained entries whose interval starts at or before
 `l` costs at most `2 · 10^{-9} ‖y‖` on `y` supported after level `l + 2` (entries ending by `l`
-vanish on `y`, at most one crossing entry per label, and `∑_n s_{K(n)} / D_n ≤ 2 · 10^{-9}`). -/
+vanish on `y`, at most one crossing entry per label (in fact per record, since the entry intervals
+of a record are strictly successive), and `∑_n s_{K(n)} / D_n ≤ 2 · 10^{-9}`). -/
 theorem exists_prune_record {D : RecordAtomData 𝕜} (hD : D.Valid S (V 𝕜 S))
     {I J : LevelInterval} (hIJ : D.Admissible S I J) {y : ℕ →₀ 𝕜} {l : ℕ}
     (hy : ∀ j ∈ y.support, l + 2 < lev S.t₀ j) (hl : l < I.hi) :

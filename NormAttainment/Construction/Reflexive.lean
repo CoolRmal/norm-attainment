@@ -1,20 +1,25 @@
 module
 
 public import NormAttainment.Construction.Tests
+public import NormAttainment.Basic.ReflexiveCriterion
 
 /-!
 # Compactness and escape; reflexivity (Section 2.3 of the draft)
 
 Statements of Lemma (low:escape):
 
-* every escaping sequence of atoms is weakly null in the closed span `Y` of the atoms
-  (`weakTendsto_atomEval_of_escaping`; stated in `X*`, which is equivalent by Hahn–Banach since
-  every functional on `Y` extends to `X*`);
+* every escaping sequence of atoms (left endpoints of the assigned intervals tending to infinity)
+  is weakly null in `X*` (`weakTendsto_atomEval_of_escaping`); only the left endpoints of the
+  footprints are used, and they tend to infinity since `J ⊆ I`;
 * every sequence of atoms has a subsequence which, up to `η` in limit superior, is an element of
   `Y` plus a fixed finite combination of escaping sequences (`exists_escape_decomposition`);
-* hence `X` is reflexive (`isReflexive_space`): `V` is relatively weakly compact in `Y`
-  (Eberlein–Šmulian), its closed absolutely convex hull is weakly compact, hence weak-star
-  compact in `X*`, and equals `B_{X*}` by the bipolar theorem since `V` norms `X`.
+* hence every sequence of atoms has a subsequence converging weakly in `X*`
+  (`exists_weakTendsto_subseq_atomEval`): the fixed parts are Cauchy as `η → 0`
+  (`exists_weakTendsto_of_approx`);
+* hence `X` is reflexive (`isReflexive_space`), by the criterion
+  `isReflexive_of_norming_of_weakSeqCompact` applied to the countable norming set of atoms
+  (`countable_V`, `exists_atomEval_norming`). This replaces the route of the draft through the
+  Eberlein–Šmulian and Krein–Šmulian theorems and the bipolar theorem.
 -/
 
 @[expose] public section
@@ -27,7 +32,8 @@ namespace NormAttainment.Construction
 
 variable {𝕜 : Type*} [RCLike 𝕜] (S : Setup)
 
-/-- The footprints of an escaping sequence of atoms tend to infinity (`J ⊆ I`). -/
+/-- The footprints of an escaping sequence of atoms go to infinity, in the sense that their left
+endpoints do (`J ⊆ I`). -/
 theorem Escaping.tendsto_J_lo {v : ℕ → ↥(V 𝕜 S)} (hv : Escaping S v) :
     Tendsto (fun i => (v i).1.J.lo) atTop atTop :=
   tendsto_atTop_mono (fun i => (basic_of_mem_V S _ (v i).2).J_sub.1) hv
@@ -180,7 +186,8 @@ theorem not_frequently_re_ge {v : ℕ → ↥(V 𝕜 S)}
   linarith
 
 /-- **(low:escape)**, first part: every escaping sequence of atoms is weakly null (in `Y`,
-equivalently in `X*`). Even a sequence whose footprints go to infinity is weakly null: otherwise
+equivalently in `X*`). Even a sequence whose footprints have left endpoints tending to infinity is
+weakly null: otherwise
 some `f` has `Re (c f(v_i)) ≥ ε / 2` frequently for one of `c = ±1, ±i`, which contradicts
 `not_frequently_re_ge`. -/
 theorem weakTendsto_atomEval_of_escaping {v : ℕ → ↥(V 𝕜 S)} (hv : Escaping S v) :
@@ -211,15 +218,138 @@ theorem weakTendsto_atomEval_of_escaping {v : ℕ → ↥(V 𝕜 S)} (hv : Escap
 
 /-- **(low:escape)**, second part: every sequence of atoms has a subsequence `v_i` such that for
 each `η > 0` there are `y ∈ Y`, finitely many fixed scalars `a_k` and escaping sequences `v_{ki}`
-with `limsup_i ‖v_i - y - ∑_k a_k v_{ki}‖ ≤ η`. -/
+with `limsup_i ‖v_i - y - ∑_k a_k v_{ki}‖ ≤ η`.
+
+Proof plan (draft, with the corrections of the Section 2 audit). One round splits an atom into a
+middle part (small), escaping tails, a head converging in a fixed finite-dimensional span of the
+`e_j^*`, and the head entries with constant left and divergent right endpoint; there is at most one
+such entry per *record* (strictly successive entry intervals), of total coefficient at most `C_0`.
+Their constituents, together with the children of group atoms (`c_*` times a list), are the input
+of the next round. The invariant of the iteration is that the unresolved part is `(c_* + C_0)^k`
+times a *convex combination* of lists (lists: successive footprints and `‖β‖_{q'} ≤ 1`; the random
+selection of one constituent per entry, with probabilities independent of `i`, is what produces
+the convex combination), so by (low:q) its norm is at most `c_*^{-1} (c_* + C_0)^k`. A diagonal
+subsequence serves all rounds at once. -/
 theorem exists_escape_decomposition (v : ℕ → ↥(V 𝕜 S)) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ η > 0, ∃ y ∈ atomSpan S, ∃ (K : ℕ) (a : Fin K → 𝕜)
       (w : Fin K → ℕ → ↥(V 𝕜 S)), (∀ k, Escaping S (w k)) ∧
       ∀ᶠ i in atTop, ‖atomEval 𝕜 S (v (φ i)) - y - ∑ k, a k • atomEval 𝕜 S (w k i)‖ ≤ η := by
   sorry
 
-/-- **(low:escape)**: `X` is reflexive. -/
+/-! ### Weak limits and reflexivity -/
+
+section WeakLimit
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+
+/-- A vector which is eventually within `δ` of a weakly null sequence has norm at most `δ`
+(test with a norming functional on `E`, Hahn–Banach). -/
+theorem norm_le_of_weakTendsto_zero {c : E} {w : ℕ → E} (hw : WeakTendsto 𝕜 w 0) {δ : ℝ}
+    (h : ∀ᶠ i in atTop, ‖c - w i‖ ≤ δ) : ‖c‖ ≤ δ := by
+  obtain ⟨g, hg1, hgc⟩ := exists_dual_vector'' 𝕜 c
+  have hlim : Tendsto (fun i => δ + ‖g (w i)‖) atTop (𝓝 δ) := by
+    have h0 := (hw g).norm
+    rw [map_zero, norm_zero] at h0
+    simpa only [add_zero] using tendsto_const_nhds.add h0
+  refine ge_of_tendsto hlim (h.mono fun i hi => ?_)
+  have h1 : ‖c‖ = ‖g c‖ := by rw [hgc, RCLike.norm_ofReal, abs_norm]
+  have h2 : ‖g (c - w i)‖ ≤ δ := by
+    have := g.le_of_opNorm_le hg1 (c - w i)
+    rw [one_mul] at this
+    exact this.trans hi
+  calc ‖c‖ = ‖g (c - w i) + g (w i)‖ := by rw [h1, ← map_add, sub_add_cancel]
+    _ ≤ ‖g (c - w i)‖ + ‖g (w i)‖ := norm_add_le _ _
+    _ ≤ δ + ‖g (w i)‖ := by linarith
+
+/-- **Weak limits from approximate decompositions.** In a Banach space, if for every `η > 0` the
+sequence `u` is eventually within `η` of a fixed vector `y_η` plus a weakly null sequence, then the
+`y_η` are Cauchy as `η → 0` (`norm_le_of_weakTendsto_zero`) and `u` converges weakly to their
+limit. -/
+theorem exists_weakTendsto_of_approx [CompleteSpace E] {u : ℕ → E}
+    (h : ∀ η > 0, ∃ (y : E) (z : ℕ → E), WeakTendsto 𝕜 z 0 ∧
+      ∀ᶠ i in atTop, ‖u i - y - z i‖ ≤ η) :
+    ∃ f : E, WeakTendsto 𝕜 u f := by
+  choose y z hz hyz using fun n : ℕ => h (1 / ((n : ℝ) + 1)) Nat.one_div_pos_of_nat
+  have hdist : ∀ n m, ‖y n - y m‖ ≤ 1 / ((n : ℝ) + 1) + 1 / ((m : ℝ) + 1) := by
+    intro n m
+    refine norm_le_of_weakTendsto_zero (𝕜 := 𝕜) (w := fun i => z m i - z n i) (fun g => ?_) ?_
+    · have := (hz m g).sub (hz n g)
+      simpa only [map_sub, map_zero, sub_zero] using this
+    · filter_upwards [hyz n, hyz m] with i hn hm
+      have : y n - y m - (z m i - z n i) = (u i - y m - z m i) - (u i - y n - z n i) := by abel
+      rw [this]
+      exact (norm_sub_le _ _).trans (by linarith)
+  have hcauchy : CauchySeq y := by
+    refine cauchySeq_of_le_tendsto_0 (fun N : ℕ => 2 * (1 / ((N : ℝ) + 1)))
+      (fun n m N hn hm => ?_) ?_
+    · rw [dist_eq_norm]
+      have h1 : 1 / ((n : ℝ) + 1) ≤ 1 / ((N : ℝ) + 1) := Nat.one_div_le_one_div hn
+      have h2 : 1 / ((m : ℝ) + 1) ≤ 1 / ((N : ℝ) + 1) := Nat.one_div_le_one_div hm
+      linarith [hdist n m]
+    · simpa only [mul_zero] using
+        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul 2
+  obtain ⟨f, hf⟩ := cauchySeq_tendsto_of_complete hcauchy
+  refine ⟨f, fun g => Metric.tendsto_nhds.2 fun ε hε => ?_⟩
+  have hsmall : Tendsto (fun n : ℕ => ‖g‖ * (‖y n - f‖ + 1 / ((n : ℝ) + 1))) atTop (𝓝 0) := by
+    have := ((tendsto_iff_norm_sub_tendsto_zero.1 hf).add
+      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))).const_mul ‖g‖
+    simpa only [add_zero, mul_zero] using this
+  obtain ⟨n, hn⟩ := (hsmall.eventually (gt_mem_nhds (half_pos hε))).exists
+  have hz0 : ∀ᶠ i in atTop, ‖g (z n i)‖ < ε / 2 := by
+    have h0 := (hz n g).norm
+    rw [map_zero, norm_zero] at h0
+    exact h0.eventually (gt_mem_nhds (half_pos hε))
+  filter_upwards [hyz n, hz0] with i hi hgi
+  rw [dist_eq_norm]
+  have hdec : g (u i) - g f = g (u i - y n - z n i) + g (y n - f) + g (z n i) := by
+    simp only [map_sub]; abel
+  have e1 : ‖g (u i - y n - z n i)‖ ≤ ‖g‖ * (1 / ((n : ℝ) + 1)) :=
+    (g.le_opNorm _).trans (mul_le_mul_of_nonneg_left hi (norm_nonneg _))
+  have e2 : ‖g (y n - f)‖ ≤ ‖g‖ * ‖y n - f‖ := g.le_opNorm _
+  rw [mul_add] at hn
+  rw [hdec]
+  calc ‖g (u i - y n - z n i) + g (y n - f) + g (z n i)‖
+      ≤ ‖g (u i - y n - z n i)‖ + ‖g (y n - f)‖ + ‖g (z n i)‖ := norm_add₃_le
+    _ < ε := by linarith
+
+end WeakLimit
+
+/-- **(low:escape)**, sequential form (the input of the reflexivity criterion): every sequence of
+atoms has a subsequence converging weakly in `X*`, i.e. against every element of `X**`. -/
+theorem exists_weakTendsto_subseq_atomEval (v : ℕ → ↥(V 𝕜 S)) :
+    ∃ (φ : ℕ → ℕ) (f : StrongDual 𝕜 (Space 𝕜 S)), StrictMono φ ∧
+      WeakTendsto 𝕜 (fun i => atomEval 𝕜 S (v (φ i))) f := by
+  obtain ⟨φ, hφ, hdec⟩ := exists_escape_decomposition S v
+  obtain ⟨f, hf⟩ := exists_weakTendsto_of_approx (𝕜 := 𝕜)
+    (u := fun i => atomEval 𝕜 S (v (φ i))) fun η hη => by
+    obtain ⟨y, -, K, a, w, hw, hev⟩ := hdec η hη
+    refine ⟨y, fun i => ∑ k, a k • atomEval 𝕜 S (w k i), fun g => ?_, hev⟩
+    have hk : ∀ k, Tendsto (fun i => a k * g (atomEval 𝕜 S (w k i))) atTop (𝓝 (a k * 0)) := by
+      intro k
+      have := weakTendsto_atomEval_of_escaping S (hw k) g
+      rw [map_zero] at this
+      exact this.const_mul (a k)
+    have := tendsto_finsetSum (Finset.univ : Finset (Fin K)) fun k _ => hk k
+    simp only [mul_zero, Finset.sum_const_zero] at this
+    simpa only [map_sum, map_smul, smul_eq_mul, map_zero] using this
+  exact ⟨φ, f, hφ, hf⟩
+
+/-- **(low:escape)**: `X` is reflexive, by the criterion `isReflexive_of_norming_of_weakSeqCompact`
+for the countable norming set of atoms (functionals of norm at most one). -/
 theorem isReflexive_space : IsReflexive 𝕜 (Space 𝕜 S) := by
-  sorry
+  refine isReflexive_of_norming_of_weakSeqCompact (Set.range (atomEval 𝕜 S))
+    (Set.countable_range _) ?_ ?_ ?_
+  · rintro _ ⟨a, rfl⟩
+    exact norm_atomEval_le a
+  · intro x ε hε
+    obtain ⟨a, ha⟩ := exists_atomEval_norming x hε
+    exact ⟨_, ⟨a, rfl⟩, ha.le⟩
+  · intro u hu
+    choose v hv using hu
+    obtain ⟨φ, f, hφ, hf⟩ := exists_weakTendsto_subseq_atomEval S v
+    refine ⟨φ, f, hφ, ?_⟩
+    have : u ∘ φ = fun i => atomEval 𝕜 S (v (φ i)) := funext fun i => (hv (φ i)).symm
+    rw [this]
+    exact hf
 
 end NormAttainment.Construction

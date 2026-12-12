@@ -213,6 +213,35 @@ theorem norm_toDual_le_one {a : Atom 𝕜} (ha : a ∈ V 𝕜 S) : ‖toDual �
 theorem coordFun_eq_toDual (j : ℕ) : coordFun 𝕜 S j = toDual 𝕜 S (Finsupp.single j 1) :=
   ext_ι fun x => by simp
 
+/-! ### The atoms as a countable norming set -/
+
+variable (𝕜 S) in
+/-- **The set of atoms is countable**: an atom is determined by its two intervals and its array
+of coefficients, which lie in the countable field `F₀`. -/
+theorem countable_V : (V 𝕜 S).Countable := by
+  refine Set.MapsTo.countable_of_injOn
+    (Set.mapsTo_univ (fun a : Atom 𝕜 => (arrayToF₀ S a.f, a.I, a.J)) _) ?_ Set.countable_univ
+  intro a ha b hb hab
+  simp only [Prod.mk.injEq] at hab
+  obtain ⟨hf, hI, hJ⟩ := hab
+  have hf' : a.f = b.f := by
+    rw [← arrayOfF₀_arrayToF₀ S (mem_F₀_of_mem_V S ha), hf,
+      arrayOfF₀_arrayToF₀ S (mem_F₀_of_mem_V S hb)]
+  cases a
+  cases b
+  simp only at hf' hI hJ
+  subst hf' hI hJ
+  rfl
+
+instance : Countable ↥(V 𝕜 S) := (countable_V 𝕜 S).to_subtype
+
+instance : Nonempty ↥(V 𝕜 S) := ⟨⟨coordAtom 𝕜 S 0, coordAtom_mem_V 0⟩⟩
+
+/-- **The atoms norm `X`**: `‖y‖ = sup_v |v(y)|`, so some atom is within `ε` of the norm. -/
+theorem exists_atomEval_norming (y : Space 𝕜 S) {ε : ℝ} (hε : 0 < ε) :
+    ∃ a : ↥(V 𝕜 S), ‖y‖ - ε < ‖atomEval 𝕜 S a y‖ :=
+  exists_lt_of_lt_ciSup (by rw [← norm_eq_iSup]; linarith)
+
 /-- The space is complete. -/
 example : CompleteSpace (Space 𝕜 S) := inferInstance
 
