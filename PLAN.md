@@ -144,3 +144,7 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
   in (renorm:bad); the preliminary norm is taken at distance `< log 2` from the given norm, which
   gives the factor 2 used with the thresholds `4` and `b` of (renorm:sep). R5 in progress on
   `wt/perturb` (blueprint and skeleton), gauge toolbox on `wt/gauge`.
+* 2026-12-12: gauge toolbox merged (`wt/gauge`, `Renorming/Norms/Gauge.lean`): `EquivNorm.ofSet`
+  (gauge of `closedAbsConvexHull 𝕜 S`), its unit ball, bipolar and dual-norm formulas, distance
+  bounds, and the draft's perturbed norm `N.perturb V U` with unit ball the closed absolutely
+  convex hull of `(B ∩ V°) ∪ U`.
