@@ -1,6 +1,9 @@
 module
 
 public import NormAttainment.Defs
+public import NormAttainment.Nuclear.Real
+public import NormAttainment.Nuclear.Complexify
+public import NormAttainment.Nuclear.Renorm
 
 /-!
 # Theorem 2: a Banach space with the scalar-plus-nuclear property (interface)
@@ -52,6 +55,14 @@ theorem exists_scalar_plus_nuclear (𝕜 : Type u) [RCLike 𝕜] :
       ¬ (∀ K : Set X, IsCompact K → ∀ ε > 0, ∃ F : X →L[𝕜] X,
           FiniteDimensional 𝕜 (LinearMap.range (F : X →ₗ[𝕜] X)) ∧ ∀ x ∈ K, ‖F x - x‖ < ε) ∧
       Nonempty (lp (fun _ : ℕ => 𝕜) 1 →ₗᵢ[𝕜] X) := by
-  sorry
+  obtain ⟨X, _, _, hX, ⟨j⟩⟩ := Nuclear.exists_good_real
+  have := hX.separable
+  obtain ⟨Z, _, _, ι, hc⟩ := Nuclear.exists_isComplexification 𝕜 X
+  obtain ⟨J, hJ⟩ := hc.exists_l1 j
+  obtain ⟨Z', _, _, ⟨e⟩, ⟨j'⟩⟩ := Nuclear.exists_renorm_l1 J (c := 1 / 2) (by norm_num)
+    (fun a => by linarith [(hJ a).1])
+  have hZ' := (hc.isGood hX).of_equiv e
+  obtain ⟨h1, h2, h3, h4, h5⟩ := hZ'.challenge
+  exact ⟨Z', _, _, hZ'.complete, hZ'.separable, hZ'.infinite, h1, h2, h3, h4, h5, ⟨j'⟩⟩
 
 end NormAttainment
