@@ -322,12 +322,12 @@ by Hahn–Banach; then $\|\sum f_i(x)J_me_i\|\le\sqrt3\sqrt m\|x\|$. The vectors
 $u_k=J_{k+1}e_0\in E_{k+2}$ satisfy $\|x+tu_k\|=\|x\|+|t|$ for $x\in E_{k+1}$, which gives
 the isometry $\ell_1\to X$.
 
-## 11. Leaves (26 `sorry`s; all other declarations are proved)
+## 11. Leaves (26 in the skeleton: 7 proved, 19 open; all other declarations are proved)
 
 | File | Leaves | Difficulty |
 |---|---|---|
-| `General.lean` | finite rank ⇒ compact; closure ⇒ compact; nuclear ⇒ closure; trace under AP; bad projections ⇒ ∞-dim | easy–medium |
-| `Free.lean` | bad projections; ℓ₁ isometry | easy |
+| `General.lean` | finite rank ⇒ compact; closure ⇒ compact; nuclear ⇒ closure; trace under AP; bad projections ⇒ ∞-dim | **proved** |
+| `Free.lean` | bad projections; ℓ₁ isometry | **proved** |
 | `Renorm.lean` | inf-convolution renorming; `IsGood.of_equiv` | medium |
 | `Complexify.lean` | ℓ∞ model; transfer; ℓ₁(𝕜) copy | medium |
 | `Mixed.lean` | `hasRep_dual`; `exists_mixed` | medium; medium–hard |
