@@ -8,7 +8,8 @@ public import NormAttainment.Construction.Compact
 /-!
 # The operators (Section 2.6 of the draft)
 
-Statements of
+The three results of Section 2.6; their proofs are in `Construction/Legal.lean`,
+`Construction/EscapeOp.lean` and `Construction/Compact.lean`:
 
 * (low:legal): `d_i(T x_i) → 0` for legal entries with `‖x_i‖ ≤ 1` and entry intervals going
   to infinity (`tendsto_legal`); otherwise the signed sums of (low:ind) and the full-record atoms
@@ -17,7 +18,8 @@ Statements of
   `v_i((T - λ I) x_i) → 0` for finite vectors `x_i` over `F₀` in the unit ball supported after
   levels tending to infinity and escaping atoms `v_i` (`exists_escapeop`);
 * every operator is a scalar plus a compact operator (`isScalarPlusCompact_space`), from
-  (low:escapeop), Lemma (low:escape) and reflexivity.
+  (low:escapeop), Lemma (low:escape) and reflexivity: `T - λ I` maps weakly null sequences to
+  norm null sequences, hence is compact on the separable reflexive space `X`.
 -/
 
 @[expose] public section
