@@ -12,7 +12,7 @@ Combinatorial helpers for blueprint `blueprint/Perturb.md`, §7.
   then some subsequence satisfies `S` at every term and `Q` between any two distinct terms.
 * `accum step n`: the finite sets of objects produced by the stages `< n` of a recursion whose
   stage `n` produces the finite sets `step n s` from the sets `s` accumulated so far (§7.5);
-  `accum_mono`, `step_subset_accum`.
+  `accum_mono`, `step_subset_accum`; `exists_accum_choice`: the resulting recursive choice.
 * `exists_forall_norm_le_of_denseRange`: a uniformly Lipschitz family of functions that is
   `1 / (n + 1)`-small at stage `n` on the first `n + 1` terms of a dense sequence is uniformly
   small at every point for late stages (uniform weak nullity (R4), (C5)).
@@ -84,6 +84,20 @@ theorem step_subset_accum (step : ℕ → Finset α × Finset β → Finset α �
   exact ⟨Finset.subset_union_right.trans h1.1, Finset.subset_union_right.trans h1.2⟩
 
 end Accum
+
+/-- **Recursion with accumulated finite sets.** If for every stage `n` and all finite sets `s` of
+objects produced so far the type `Fam n s` of the possible stage-`n` choices is nonempty, then
+there are choices `G n : Fam n (st n)` such that the finite sets `out m (st m) (G m)` produced at
+a stage `m` are contained in the accumulated sets `st n` of every later stage `n`. -/
+theorem exists_accum_choice {α β : Type*} {Fam : ℕ → Finset α × Finset β → Type*}
+    (hne : ∀ n s, Nonempty (Fam n s)) (out : ∀ n s, Fam n s → Finset α × Finset β) :
+    ∃ (st : ℕ → Finset α × Finset β) (G : ∀ n, Fam n (st n)), ∀ m n, m < n →
+      (out m (st m) (G m)).1 ⊆ (st n).1 ∧ (out m (st m) (G m)).2 ⊆ (st n).2 := by
+  classical
+  let step : ℕ → Finset α × Finset β → Finset α × Finset β := fun n s =>
+    out n s (Classical.choice (hne n s))
+  exact ⟨accum step, fun n => Classical.choice (hne n (accum step n)),
+    fun m n h => step_subset_accum step h⟩
 
 /-- **Uniform smallness from a dense sequence.** Let `L n i` (for the indices `i` with `I n i`) be
 `C`-Lipschitz functions with `‖L n i (d j)‖ ≤ 1 / (n + 1)` for `j ≤ n`, where `d` has dense

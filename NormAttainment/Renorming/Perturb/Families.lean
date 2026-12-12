@@ -15,10 +15,15 @@ Blueprint `blueprint/Perturb.md`, §6 and §7.2–§7.5.
   against finite sets `xs ⊆ X`, `fs ⊆ X*`, with Mazur weights (§7.2).
   `exists_residual_seq` (leaf: thinning of a defining sequence) and `exists_mazur` (leaf: Mazur's
   lemma in `X × X* × 𝓛(X)* × C(K₁) × C(K₂)`) give `exists_residualFamily`;
-  `ResidualFamily.exists_allowed` (leaf, §7.3) is the deletion step.
+  `ResidualFamily.exists_allowed` (leaf, §7.3) is the deletion step (`seminorm_sum_filter_le`).
+  The Mazur conditions, including (renorm:abs), all come from one convex combination
+  (`exists_convexCombination_sum_norm_le_three`, Mazur's lemma with absolute values).
 * `CodeFamily N z ε xs fs`: a finite code family (§7.4); `exists_code_seq` (leaf) and
   `exists_mazur` give `exists_codeFamily`.
-* `exists_families` (leaf, §7.5): the recursion over regions and cells.
+* `exists_families` (leaf, §7.5): the recursion over the regions (`exists_residual_regions`)
+  and over the cells (`exists_code_cells`) via `exists_accum_choice`; the uniform weak nullity
+  (R4), (C5) comes from dense sequences (`exists_forall_norm_apply_le`,
+  `exists_forall_norm_apply_le'`).
 -/
 
 @[expose] public section
@@ -629,6 +634,282 @@ theorem exists_codeFamily [CompleteSpace X] [TopologicalSpace.SeparableSpace X]
 
 /-! ### The recursion -/
 
+/-- **Uniform weak nullity from a dense sequence of functionals** ((R4), (C5)): if
+`‖a n i‖ ≤ C` and `|φs j (a n i)| ≤ 1 / (n + 1)` for `j ≤ n`, where `φs` is dense in `X*`, then
+`φ (a n i) → 0` uniformly in `i` for every `φ ∈ X*`. -/
+theorem exists_forall_norm_apply_le {ι : Type*} {I : ℕ → ι → Prop} {a : ℕ → ι → X} {C : ℝ}
+    (ha : ∀ n i, I n i → ‖a n i‖ ≤ C) {φs : ℕ → StrongDual 𝕜 X} (hφs : DenseRange φs)
+    (hsmall : ∀ n i, I n i → ∀ j ≤ n, ‖φs j (a n i)‖ ≤ 1 / ((n : ℝ) + 1))
+    (φ : StrongDual 𝕜 X) {ε : ℝ} (hε : 0 < ε) :
+    ∃ n₀, ∀ n ≥ n₀, ∀ i, I n i → ‖φ (a n i)‖ ≤ ε :=
+  exists_forall_norm_le_of_denseRange (L := fun n i ψ => ψ (a n i)) (C := C)
+    (fun n i hi ψ ψ' => by
+      have h := (ψ - ψ').le_opNorm (a n i)
+      rw [sub_apply] at h
+      rw [dist_eq_norm, mul_comm]
+      exact h.trans (mul_le_mul_of_nonneg_left (ha n i hi) (norm_nonneg _)))
+    hφs hsmall φ hε
+
+/-- **Uniform weak-star nullity from a dense sequence of vectors** ((R4), (C5)). -/
+theorem exists_forall_norm_apply_le' {ι : Type*} {I : ℕ → ι → Prop}
+    {b : ℕ → ι → StrongDual 𝕜 X} {C : ℝ} (hb : ∀ n i, I n i → ‖b n i‖ ≤ C) {ws : ℕ → X}
+    (hws : DenseRange ws) (hsmall : ∀ n i, I n i → ∀ j ≤ n, ‖b n i (ws j)‖ ≤ 1 / ((n : ℝ) + 1))
+    (w : X) {ε : ℝ} (hε : 0 < ε) : ∃ n₀, ∀ n ≥ n₀, ∀ i, I n i → ‖b n i w‖ ≤ ε :=
+  exists_forall_norm_le_of_denseRange (L := fun n i x => b n i x) (C := C)
+    (fun n i hi x y => by
+      have h := (b n i).le_opNorm (x - y)
+      rw [map_sub] at h
+      rw [dist_eq_norm]
+      exact h.trans (mul_le_mul_of_nonneg_right (hb n i hi) (norm_nonneg _)))
+    hws hsmall w hε
+
+/-- **The residuals of the regions** (blueprint §7.5, first part): residual families
+(`exists_residualFamily`) at `base n`, region by region, each tested against the heads and the
+residuals of the earlier regions and against `φ i`, `w i` (`i ≤ n`) for dense sequences `φ`, `w`
+of `X*`, `X`, with tolerance `τ n ≤ min (η / 26) (1 / (4 (n + 1)))`; then the allowed
+distributions of the cells (`ResidualFamily.exists_allowed` with the heads of `rep n m`). The
+conclusions are the fields (R1)–(R4), (A1), (A2) of `Families`. -/
+theorem exists_residual_regions [CompleteSpace X] [TopologicalSpace.SeparableSpace X]
+    (hX : IsReflexive 𝕜 X) (hT : IsScalarPlusCompact 𝕜 X) (hz : HasScalarTrace 𝕜 X)
+    {N : EquivNorm 𝕜 X} {z : StrongDual 𝕜 (X →L[𝕜] X)}
+    (hz1 : z (ContinuousLinearMap.id 𝕜 X) = 1)
+    (hzK : ∀ K : X →L[𝕜] X, IsCompactOperator K → z K = 0)
+    (hzN : ∀ T : X →L[𝕜] X, ‖z T‖ ≤ N.opNorm T) {ρ r d : ℝ} (P : Partition N ρ r d) {η : ℝ}
+    (hη : 0 < η) :
+    ∃ (R : ℕ → Finset ℕ) (u : ℕ → ℕ → X) (v : ℕ → ℕ → StrongDual 𝕜 X)
+      (Ra : ℕ → ℕ → Finset ℕ) (wa : ℕ → ℕ → ℕ → ℝ),
+      (∀ n, ∀ k ∈ R n, N ((P.base n).x + u n k) ≤ 1) ∧
+      (∀ n, ∀ k ∈ R n, N.dual ((P.base n).f + v n k) ≤ 1) ∧
+      (∀ n, ∀ k ∈ R n, ‖v n k (u n k) - (P.base n).c‖ ≤ η) ∧
+      (∀ n, ∀ k ∈ R n, ∀ n', ∀ k' ∈ R n', (n, k) ≠ (n', k') → ‖v n' k' (u n k)‖ ≤ η) ∧
+      (∀ n, ∀ k ∈ R n, ∀ n' ≤ n, ‖(P.base n').f (u n k)‖ ≤ η) ∧
+      (∀ n, ∀ k ∈ R n, ∀ n' ≤ n, ‖v n k (P.base n').x‖ ≤ η) ∧
+      (∀ φ : StrongDual 𝕜 X, ∀ ε > 0, ∃ n₀, ∀ n ≥ n₀, ∀ k ∈ R n, ‖φ (u n k)‖ ≤ ε) ∧
+      (∀ w : X, ∀ ε > 0, ∃ n₀, ∀ n ≥ n₀, ∀ k ∈ R n, ‖v n k w‖ ≤ ε) ∧
+      (∀ n m, Ra n m ⊆ R n) ∧ (∀ n m k, 0 ≤ wa n m k) ∧
+      (∀ n m, ∑ k ∈ Ra n m, wa n m k = 1) ∧
+      (∀ n m, ∀ k ∈ Ra n m, ‖(P.rep n m).f (u n k)‖ ≤ η) ∧
+      (∀ n m, ∀ k ∈ Ra n m, ‖v n k (P.rep n m).x‖ ≤ η) ∧
+      (∀ n m, N (∑ k ∈ Ra n m, ((wa n m k : ℝ) : 𝕜) • u n k) ≤ η) ∧
+      (∀ n m, N.dual (∑ k ∈ Ra n m, ((wa n m k : ℝ) : 𝕜) • v n k) ≤ η) ∧
+      ∀ n m (T : X →L[𝕜] X),
+        ‖∑ k ∈ Ra n m, ((wa n m k : ℝ) : 𝕜) * v n k (T (u n k)) - (P.base n).c * z T‖ ≤
+          η * N.opNorm T := by
+  classical
+  have := separableSpace_dual_of_isReflexive hX
+  obtain ⟨φs, hφs⟩ := TopologicalSpace.exists_dense_seq (StrongDual 𝕜 X)
+  obtain ⟨ws, hws⟩ := TopologicalSpace.exists_dense_seq X
+  -- the tolerances
+  obtain ⟨τ, hτ0, hτη, hτn⟩ : ∃ τ : ℕ → ℝ, (∀ n, 0 < τ n) ∧ (∀ n, 26 * τ n ≤ η) ∧
+      ∀ n, 4 * τ n ≤ 1 / ((n : ℝ) + 1) := by
+    refine ⟨fun n => min (η / 26) (1 / (4 * ((n : ℝ) + 1))), fun n => lt_min (by positivity)
+      (by positivity), fun n => ?_, fun n => ?_⟩
+    · linarith [min_le_left (η / 26) (1 / (4 * ((n : ℝ) + 1)))]
+    · have h := min_le_right (η / 26) (1 / (4 * ((n : ℝ) + 1)))
+      calc 4 * min (η / 26) (1 / (4 * ((n : ℝ) + 1))) ≤ 4 * (1 / (4 * ((n : ℝ) + 1))) := by
+            linarith
+        _ = 1 / ((n : ℝ) + 1) := by field_simp
+  have hn1 : ∀ n : ℕ, 1 / ((n : ℝ) + 1) ≤ 1 := fun n => by
+    rw [div_le_one (by positivity)]
+    linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+  have hτη' : ∀ n, τ n ≤ η := fun n => by linarith [hτ0 n, hτη n]
+  have hτ4 : ∀ n, τ n ≤ 1 / 4 := fun n => by linarith [hτn n, hn1 n]
+  have hτn' : ∀ n, τ n ≤ 1 / ((n : ℝ) + 1) := fun n => by linarith [hτn n, hτ0 n]
+  have hrange : ∀ n i, i ≤ n → i ∈ Finset.range (n + 1) := fun n i hi =>
+    Finset.mem_range.2 (Nat.lt_succ_of_le hi)
+  -- the recursion over the regions
+  obtain ⟨st, G, hG⟩ := exists_accum_choice
+    (Fam := fun n s => ResidualFamily N z (P.base n) (τ n)
+      (s.1 ∪ (Finset.range (n + 1)).image ws) (s.2 ∪ (Finset.range (n + 1)).image φs))
+    (fun n s => exists_residualFamily hX hT hz hz1 hzK (P.base_isParam n) _ _ (hτ0 n)
+      ((hτ4 n).trans (by norm_num)))
+    (fun n s F => (insert (P.base n).x (F.R.image F.u), insert (P.base n).f (F.R.image F.v)))
+  have hcross : ∀ n' n, n' < n → (P.base n').x ∈ (st n).1 ∧ (P.base n').f ∈ (st n).2 ∧
+      ∀ k ∈ (G n').R, (G n').u k ∈ (st n).1 ∧ (G n').v k ∈ (st n).2 := by
+    intro n' n h
+    obtain ⟨h1, h2⟩ := hG n' n h
+    exact ⟨h1 (Finset.mem_insert_self _ _), h2 (Finset.mem_insert_self _ _), fun k hk =>
+      ⟨h1 (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hk)),
+        h2 (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hk))⟩⟩
+  have hu2 : ∀ n, ∀ k ∈ (G n).R, ‖(G n).u k‖ ≤ N.lower⁻¹ * 2 := fun n k hk => by
+    have h := map_sub_le_add N ((P.base n).x + (G n).u k) (P.base n).x
+    rw [add_sub_cancel_left] at h
+    have h2 : N ((G n).u k) ≤ 2 := by
+      linarith [(G n).norm_add_u k hk, (P.base_isParam n).bounds.1]
+    exact (N.norm_le_mul _).trans (mul_le_mul_of_nonneg_left h2 (inv_nonneg.2 N.lower_pos.le))
+  have hv2 : ∀ n, ∀ k ∈ (G n).R, ‖(G n).v k‖ ≤ N.dual.lower⁻¹ * 2 := fun n k hk => by
+    have h := map_sub_le_add N.dual ((P.base n).f + (G n).v k) (P.base n).f
+    rw [add_sub_cancel_left] at h
+    have h2 : N.dual ((G n).v k) ≤ 2 := by
+      linarith [(G n).dual_add_v k hk, (P.base_isParam n).bounds.2.1]
+    exact (N.dual.norm_le_mul _).trans
+      (mul_le_mul_of_nonneg_left h2 (inv_nonneg.2 N.dual.lower_pos.le))
+  -- the allowed distributions of the cells
+  choose Ra wa hRa hwa0 hwa1 hA1 hA2u hA2v hA2uv using fun n m =>
+    (G n).exists_allowed hzN (P.base_isParam n) (hτ0 n) (hτ4 n)
+      (P.rep_isParam n m).bounds.1 (P.rep_isParam n m).bounds.2.1
+  refine ⟨fun n => (G n).R, fun n => (G n).u, fun n => (G n).v, Ra, wa,
+    fun n k hk => (G n).norm_add_u k hk, fun n k hk => (G n).dual_add_v k hk,
+    fun n k hk => ((G n).diag k hk).trans (hτη' n), ?_, ?_, ?_, ?_, ?_, hRa, hwa0, hwa1,
+    fun n m k hk => (hA1 n m k hk).1.trans (hτη' n),
+    fun n m k hk => (hA1 n m k hk).2.trans (hτη' n),
+    fun n m => (hA2u n m).trans (hτη n), fun n m => (hA2v n m).trans (hτη n),
+    fun n m T => (hA2uv n m T).trans (mul_le_mul_of_nonneg_right (hτη n) (N.opNorm_nonneg T))⟩
+  · -- (R2) off-diagonal: within a region, or tested by the later region
+    intro n k hk n' k' hk' hne
+    rcases lt_trichotomy n n' with h | rfl | h
+    · exact ((G n').test_x k' hk' _
+        (Finset.mem_union_left _ ((hcross n n' h).2.2 k hk).1)).trans (hτη' n')
+    · exact ((G _).offdiag k hk k' hk' fun h => hne (by rw [h])).trans (hτη' _)
+    · exact ((G n).test_f k hk _
+        (Finset.mem_union_left _ ((hcross n' n h).2.2 k' hk').2)).trans (hτη' n)
+  · -- (R3): the own head, or tested by the later region
+    intro n k hk n' hn'
+    rcases hn'.lt_or_eq with h | rfl
+    · exact ((G n).test_f k hk _ (Finset.mem_union_left _ (hcross n' n h).2.1)).trans (hτη' n)
+    · exact ((G _).head k hk).1.trans (hτη' _)
+  · intro n k hk n' hn'
+    rcases hn'.lt_or_eq with h | rfl
+    · exact ((G n).test_x k hk _ (Finset.mem_union_left _ (hcross n' n h).1)).trans (hτη' n)
+    · exact ((G _).head k hk).2.trans (hτη' _)
+  · -- (R4)
+    intro φ ε hε
+    exact exists_forall_norm_apply_le (I := fun n k => k ∈ (G n).R)
+      (a := fun n k => (G n).u k) hu2 hφs
+      (fun n k hk i hi => ((G n).test_f k hk _ (Finset.mem_union_right _
+        (Finset.mem_image_of_mem _ (hrange n i hi)))).trans (hτn' n)) φ hε
+  · intro w ε hε
+    exact exists_forall_norm_apply_le' (I := fun n k => k ∈ (G n).R)
+      (b := fun n k => (G n).v k) hv2 hws
+      (fun n k hk i hi => ((G n).test_x k hk _ (Finset.mem_union_right _
+        (Finset.mem_image_of_mem _ (hrange n i hi)))).trans (hτn' n)) w hε
+
+/-- **The codes of the cells** (blueprint §7.5, second part): code families (`exists_codeFamily`)
+cell by cell along the enumeration `Nat.pair` of `ℕ × ℕ`, each tested against the codes of the
+earlier cells, the heads of the own base point and representative, the residuals `u n k`,
+`v n k` (`k ∈ R n`) of the own region, and `φ i`, `w i` (`i ≤ n`) for dense sequences `φ`, `w`
+of `X*`, `X`, with tolerance `min η (1 / (n + 1))`. The conclusions are the fields (C1)–(C5) of
+`Families`. -/
+theorem exists_code_cells [CompleteSpace X] [TopologicalSpace.SeparableSpace X]
+    (hinf : ¬ FiniteDimensional 𝕜 X) (hX : IsReflexive 𝕜 X) (hT : IsScalarPlusCompact 𝕜 X)
+    (hz : HasScalarTrace 𝕜 X) {N : EquivNorm 𝕜 X} {z : StrongDual 𝕜 (X →L[𝕜] X)}
+    (hz1 : z (ContinuousLinearMap.id 𝕜 X) = 1)
+    (hzK : ∀ K : X →L[𝕜] X, IsCompactOperator K → z K = 0) {ρ r d : ℝ}
+    (P : Partition N ρ r d) (R : ℕ → Finset ℕ) (u : ℕ → ℕ → X) (v : ℕ → ℕ → StrongDual 𝕜 X)
+    {η : ℝ} (hη : 0 < η) :
+    ∃ (Q : ℕ → ℕ → Finset ℕ) (wc : ℕ → ℕ → ℕ → ℝ) (e : ℕ → ℕ → ℕ → X)
+      (e' : ℕ → ℕ → ℕ → StrongDual 𝕜 X),
+      (∀ n m j, 0 ≤ wc n m j) ∧ (∀ n m, ∑ j ∈ Q n m, wc n m j = 1) ∧
+      (∀ n m, ∀ j ∈ Q n m, N (e n m j) ≤ 3) ∧ (∀ n m, ∀ j ∈ Q n m, N.dual (e' n m j) ≤ 3) ∧
+      (∀ n m, ∀ j ∈ Q n m, e' n m j (e n m j) = 1) ∧
+      (∀ n m (T : X →L[𝕜] X),
+        ‖∑ j ∈ Q n m, ((wc n m j : ℝ) : 𝕜) * e' n m j (T (e n m j)) - z T‖ ≤ η * N.opNorm T) ∧
+      (∀ n m, ∀ j ∈ Q n m, ∀ n' m', ∀ j' ∈ Q n' m', (n, m, j) ≠ (n', m', j') →
+        ‖e' n' m' j' (e n m j)‖ ≤ η) ∧
+      (∀ n m, ∀ j ∈ Q n m, ‖e' n m j (P.base n).x‖ ≤ η ∧ ‖(P.base n).f (e n m j)‖ ≤ η) ∧
+      (∀ n m, ∀ j ∈ Q n m, ∀ k ∈ R n, ‖e' n m j (u n k)‖ ≤ η ∧ ‖v n k (e n m j)‖ ≤ η) ∧
+      (∀ n m, ∀ j ∈ Q n m, ‖e' n m j (P.rep n m).x‖ ≤ η ∧ ‖(P.rep n m).f (e n m j)‖ ≤ η) ∧
+      (∀ φ : StrongDual 𝕜 X, ∀ ε > 0, ∃ n₀, ∀ n ≥ n₀, ∀ m, ∀ j ∈ Q n m, ‖φ (e n m j)‖ ≤ ε) ∧
+      ∀ w : X, ∀ ε > 0, ∃ n₀, ∀ n ≥ n₀, ∀ m, ∀ j ∈ Q n m, ‖e' n m j w‖ ≤ ε := by
+  classical
+  have := separableSpace_dual_of_isReflexive hX
+  obtain ⟨φs, hφs⟩ := TopologicalSpace.exists_dense_seq (StrongDual 𝕜 X)
+  obtain ⟨ws, hws⟩ := TopologicalSpace.exists_dense_seq X
+  obtain ⟨σ, hσ0, hση, hσn⟩ : ∃ σ : ℕ → ℝ, (∀ n, 0 < σ n) ∧ (∀ n, σ n ≤ η) ∧
+      ∀ n, σ n ≤ 1 / ((n : ℝ) + 1) :=
+    ⟨fun n => min η (1 / ((n : ℝ) + 1)), fun n => lt_min hη (by positivity),
+      fun n => min_le_left _ _, fun n => min_le_right _ _⟩
+  have hrange : ∀ n i, i ≤ n → i ∈ Finset.range (n + 1) := fun n i hi =>
+    Finset.mem_range.2 (Nat.lt_succ_of_le hi)
+  -- the test sets of the cell `(n, m)`
+  obtain ⟨CX, hCX⟩ : ∃ CX : ℕ × ℕ → Finset X, ∀ n m, (P.base n).x ∈ CX (n, m) ∧
+      (P.rep n m).x ∈ CX (n, m) ∧ (∀ k ∈ R n, u n k ∈ CX (n, m)) ∧
+      ∀ i ≤ n, ws i ∈ CX (n, m) :=
+    ⟨fun c => insert (P.base c.1).x (insert (P.rep c.1 c.2).x
+      ((R c.1).image (u c.1) ∪ (Finset.range (c.1 + 1)).image ws)), fun n m =>
+      ⟨Finset.mem_insert_self _ _, Finset.mem_insert_of_mem (Finset.mem_insert_self _ _),
+        fun k hk => Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
+          (Finset.mem_union_left _ (Finset.mem_image_of_mem _ hk))),
+        fun i hi => Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
+          (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (hrange n i hi))))⟩⟩
+  obtain ⟨CF, hCF⟩ : ∃ CF : ℕ × ℕ → Finset (StrongDual 𝕜 X), ∀ n m, (P.base n).f ∈ CF (n, m) ∧
+      (P.rep n m).f ∈ CF (n, m) ∧ (∀ k ∈ R n, v n k ∈ CF (n, m)) ∧
+      ∀ i ≤ n, φs i ∈ CF (n, m) :=
+    ⟨fun c => insert (P.base c.1).f (insert (P.rep c.1 c.2).f
+      ((R c.1).image (v c.1) ∪ (Finset.range (c.1 + 1)).image φs)), fun n m =>
+      ⟨Finset.mem_insert_self _ _, Finset.mem_insert_of_mem (Finset.mem_insert_self _ _),
+        fun k hk => Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
+          (Finset.mem_union_left _ (Finset.mem_image_of_mem _ hk))),
+        fun i hi => Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
+          (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (hrange n i hi))))⟩⟩
+  -- the recursion over the cells, enumerated by `Nat.pair`
+  obtain ⟨ct, H, hH⟩ := exists_accum_choice
+    (Fam := fun t s => CodeFamily N z (σ (Nat.unpair t).1) (s.1 ∪ CX (Nat.unpair t))
+      (s.2 ∪ CF (Nat.unpair t)))
+    (fun t s => exists_codeFamily hinf hX hT hz N hz1 hzK _ _ (hσ0 _))
+    (fun t s F => (F.Q.image F.e, F.Q.image F.e'))
+  have hσt : ∀ n m, σ (Nat.unpair (Nat.pair n m)).1 = σ n := fun n m => by
+    rw [Nat.unpair_pair]
+  have htx : ∀ n m, ∀ j ∈ (H (Nat.pair n m)).Q, ∀ x,
+      x ∈ (ct (Nat.pair n m)).1 ∨ x ∈ CX (n, m) → ‖(H (Nat.pair n m)).e' j x‖ ≤ σ n := by
+    intro n m j hj x hx
+    refine ((H (Nat.pair n m)).test_x j hj x (Finset.mem_union.2 ?_)).trans (hσt n m).le
+    rwa [Nat.unpair_pair]
+  have htf : ∀ n m, ∀ j ∈ (H (Nat.pair n m)).Q, ∀ φ,
+      φ ∈ (ct (Nat.pair n m)).2 ∨ φ ∈ CF (n, m) → ‖φ ((H (Nat.pair n m)).e j)‖ ≤ σ n := by
+    intro n m j hj φ hφ
+    refine ((H (Nat.pair n m)).test_f j hj φ (Finset.mem_union.2 ?_)).trans (hσt n m).le
+    rwa [Nat.unpair_pair]
+  have hcross : ∀ t' t, t' < t → ∀ j ∈ (H t').Q, (H t').e j ∈ (ct t).1 ∧ (H t').e' j ∈ (ct t).2 :=
+    fun t' t h j hj => ⟨(hH t' t h).1 (Finset.mem_image_of_mem _ hj),
+      (hH t' t h).2 (Finset.mem_image_of_mem _ hj)⟩
+  have he3 : ∀ n (i : ℕ × ℕ), i.2 ∈ (H (Nat.pair n i.1)).Q →
+      ‖(H (Nat.pair n i.1)).e i.2‖ ≤ N.lower⁻¹ * 3 := fun n i hi =>
+    (N.norm_le_mul _).trans (mul_le_mul_of_nonneg_left ((H _).norm_e _ hi)
+      (inv_nonneg.2 N.lower_pos.le))
+  have he'3 : ∀ n (i : ℕ × ℕ), i.2 ∈ (H (Nat.pair n i.1)).Q →
+      ‖(H (Nat.pair n i.1)).e' i.2‖ ≤ N.dual.lower⁻¹ * 3 := fun n i hi =>
+    (N.dual.norm_le_mul _).trans (mul_le_mul_of_nonneg_left ((H _).dual_e' _ hi)
+      (inv_nonneg.2 N.dual.lower_pos.le))
+  refine ⟨fun n m => (H (Nat.pair n m)).Q, fun n m => (H (Nat.pair n m)).w,
+    fun n m => (H (Nat.pair n m)).e, fun n m => (H (Nat.pair n m)).e',
+    fun n m => (H (Nat.pair n m)).w_nonneg, fun n m => (H (Nat.pair n m)).w_sum,
+    fun n m => (H (Nat.pair n m)).norm_e, fun n m => (H (Nat.pair n m)).dual_e',
+    fun n m => (H (Nat.pair n m)).e'_e, fun n m T => ?_, ?_,
+    fun n m j hj => ⟨(htx n m j hj _ (Or.inr (hCX n m).1)).trans (hση n),
+      (htf n m j hj _ (Or.inr (hCF n m).1)).trans (hση n)⟩,
+    fun n m j hj k hk => ⟨(htx n m j hj _ (Or.inr ((hCX n m).2.2.1 k hk))).trans (hση n),
+      (htf n m j hj _ (Or.inr ((hCF n m).2.2.1 k hk))).trans (hση n)⟩,
+    fun n m j hj => ⟨(htx n m j hj _ (Or.inr (hCX n m).2.1)).trans (hση n),
+      (htf n m j hj _ (Or.inr (hCF n m).2.1)).trans (hση n)⟩,
+    fun φ ε hε => ?_, fun w ε hε => ?_⟩
+  · -- (C2)
+    exact ((H (Nat.pair n m)).mazur T).trans (mul_le_mul_of_nonneg_right
+      ((hσt n m).le.trans (hση n)) (N.opNorm_nonneg T))
+  · -- (C3): within a cell, or tested by the later cell
+    intro n m j hj n' m' j' hj' hne
+    by_cases hc : n = n' ∧ m = m'
+    · obtain ⟨rfl, rfl⟩ := hc
+      exact ((H _).offdiag j hj j' hj' fun h => hne (by rw [h])).trans
+        ((hσt _ _).le.trans (hση _))
+    · have hp : Nat.pair n m ≠ Nat.pair n' m' := fun h => hc (Nat.pair_eq_pair.1 h)
+      rcases lt_or_gt_of_ne hp with h | h
+      · exact (htx n' m' j' hj' _ (Or.inl (hcross _ _ h j hj).1)).trans (hση n')
+      · exact (htf n m j hj _ (Or.inl (hcross _ _ h j' hj').2)).trans (hση n)
+  · -- (C5)
+    obtain ⟨n₀, hn₀⟩ := exists_forall_norm_apply_le
+      (I := fun n (i : ℕ × ℕ) => i.2 ∈ (H (Nat.pair n i.1)).Q)
+      (a := fun n i => (H (Nat.pair n i.1)).e i.2) he3 hφs
+      (fun n i hi k hk => (htf n i.1 i.2 hi _ (Or.inr ((hCF n i.1).2.2.2 k hk))).trans (hσn n))
+      φ hε
+    exact ⟨n₀, fun n hn m j hj => hn₀ n hn (m, j) hj⟩
+  · obtain ⟨n₀, hn₀⟩ := exists_forall_norm_apply_le'
+      (I := fun n (i : ℕ × ℕ) => i.2 ∈ (H (Nat.pair n i.1)).Q)
+      (b := fun n i => (H (Nat.pair n i.1)).e' i.2) he'3 hws
+      (fun n i hi k hk => (htx n i.1 i.2 hi _ (Or.inr ((hCX n i.1).2.2.2 k hk))).trans (hσn n))
+      w hε
+    exact ⟨n₀, fun n hn m j hj => hn₀ n hn (m, j) hj⟩
+
 /-- **The finite families exist** (blueprint §7.5, leaf): residual families region by region
 (`exists_residualFamily` at `base n`, then `ResidualFamily.exists_allowed` for every cell), then
 code families cell by cell along an enumeration of `ℕ × ℕ` (`exists_codeFamily`), each tested
@@ -641,6 +922,11 @@ theorem exists_families [CompleteSpace X] [TopologicalSpace.SeparableSpace X]
     (hzK : ∀ K : X →L[𝕜] X, IsCompactOperator K → z K = 0)
     (hzN : ∀ T : X →L[𝕜] X, ‖z T‖ ≤ N.opNorm T) {ρ r d : ℝ} (P : Partition N ρ r d) {η : ℝ}
     (hη : 0 < η) : Nonempty (Families N z P η) := by
-  sorry
+  obtain ⟨R, u, v, Ra, wa, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15,
+    h16⟩ := exists_residual_regions hX hT hz hz1 hzK hzN P hη
+  obtain ⟨Q, wc, e, e', c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12⟩ :=
+    exists_code_cells hinf hX hT hz hz1 hzK P R u v hη
+  exact ⟨⟨R, u, v, Ra, wa, Q, wc, e, e', h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13,
+    h14, h15, h16, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12⟩⟩
 
 end NormAttainment
