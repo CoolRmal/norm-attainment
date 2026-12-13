@@ -285,3 +285,12 @@ approximation property). Blueprint: `blueprint/Nuclear.md` (verdict, deviations 
   contraction, Parseval) and `Sim/Kahane.lean` (Bonami's (2,4) inequality, Kahane with constant 3)
   are proved; `Khintchine.lean` reuses `Round/Khintchine.lean` through `Round.Sums`. With this
   merge Lemmas `lift` and `dom` are sorry-free.
+* 2026-12-12: merged `wt/s-kashin` (Lemma `split` without Haar measure: `range_bad_le`,
+  `kernel_bad_le`, `exists_kashin` with `L = (ran Γ + W) ∩ W^⊥`, `L' = W^⊥ ∩ (ran Γ)^⊥`, and
+  `exists_split` with `C₂ = 1 + 2/c`; the kernel count bounds the index sets by `2^N`),
+  `wt/s-gauss` (nets, the laws of `Γy`, `Γᵀu`, `⟨x, Γy⟩`, the ℓ₁ and ℓ₂ small-ball bounds, and
+  `exists_opNormLe` with `R = 12`) and `wt/s-push` (pushouts, Lemma `stable`, the descent, the
+  trace identity and the assembly `simConclusion_of_simData`). **Statement correction** (internal
+  sub-leaf, used nowhere): `gaussianReal_abs_ge_le` was false for negative `t` (the event is all of
+  `ℝ`); it now assumes `0 ≤ t` and drops the unneeded `0 < s`. The hypothesis `hUV` of
+  `simConclusion_of_simData` is redundant (carried by `SimData`) but kept.

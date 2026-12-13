@@ -241,12 +241,12 @@ theorem pi_gaussianReal_l2Ball_le {s : NNReal} (hs : 0 < s) (hm : 0 < m) {t : �
         apply ENNReal.ofReal_le_ofReal
         exact pow_le_pow_left₀ (integral_nonneg hφnn) hφle m
 
-/-- Gaussian tail: `Pr(|g| ≥ t) ≤ 2 exp(-t²/(2s))` for `g ~ N(0, s)` (Chernoff with
-`mgf_gaussianReal`). -/
-theorem gaussianReal_abs_ge_le {s : NNReal} (hs : 0 < s) (t : ℝ) :
-    gaussianReal 0 s {g | t ≤ |g|} ≤ ENNReal.ofReal (2 * Real.exp (-t ^ 2 / (2 * s))) := by
-  -- FALSE as stated for `t < -(2 s log 2)^{1/2}` (`GaussAux.not_forall_gaussianReal_abs_ge_le`);
-  -- with the extra hypothesis `0 ≤ t` it is `GaussAux.gaussianReal_abs_ge_le_of_nonneg`.
-  sorry
+/-- Gaussian tail: `Pr(|g| ≥ t) ≤ 2 exp(-t²/(2s))` for `g ~ N(0, s)` and `t ≥ 0` (Chernoff with
+`mgf_gaussianReal`). The hypothesis `0 ≤ t` was added on 2026-12-12: without it the statement is
+false (`GaussAux.not_forall_gaussianReal_abs_ge_le`); the original hypothesis `0 < s` was not
+needed and was dropped. -/
+theorem gaussianReal_abs_ge_le {s : NNReal} {t : ℝ} (ht : 0 ≤ t) :
+    gaussianReal 0 s {g | t ≤ |g|} ≤ ENNReal.ofReal (2 * Real.exp (-t ^ 2 / (2 * s))) :=
+  GaussAux.gaussianReal_abs_ge_le_of_nonneg ht
 
 end NormAttainment.Nuclear.Sim.Kashin
