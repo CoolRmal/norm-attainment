@@ -294,3 +294,7 @@ approximation property). Blueprint: `blueprint/Nuclear.md` (verdict, deviations 
   sub-leaf, used nowhere): `gaussianReal_abs_ge_le` was false for negative `t` (the event is all of
   `ℝ`); it now assumes `0 ≤ t` and drops the unneeded `0 < s`. The hypothesis `hUV` of
   `simConclusion_of_simData` is redundant (carried by `SimData`) but kept.
+* 2026-12-12: merged `wt/s-data`: `exists_simData` (`Cd = C₂ Cm`, `La` from `exists_moments`). The
+  proof replicates first (`Ω₁ = Ω₀ × Fin (N₀ + 1)`, `N₀` from `exists_split` at
+  `k = n + dim F + dim E`) and projects away from the sign span afterwards, so `Orth` need not be
+  transported along the replication. Proposition `sim` now waits only for `exists_moments`.
