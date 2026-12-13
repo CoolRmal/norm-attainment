@@ -129,13 +129,12 @@ status:
     NormAttainment.exists_reflexive_space_every_operator_attains_norm (Challenge.lean,
     comparator.json), which is completely proved: its proof (the import closure of Solution.lean)
     contains no sorry and uses only the axioms propext, Classical.choice and Quot.sound. The
-    repository also contains an unfinished formalization of a second statement, on the
-    scalar-plus-nuclear property (ChallengeNuclear.lean, SolutionNuclear.lean,
-    comparator-nuclear.json, NormAttainment/Nuclear/); it is not imported by Solution.lean and is
-    not part of this entry. The sorry_count below counts the open lemmas of that second
-    development (45 sorry-marked sub-leaves of its Proposition sim under
-    NormAttainment/Nuclear/Sim/); it excludes the deliberate holes of the two Challenge files.
-  sorry_count: 45
+    repository also contains a formalization of a second statement, on the scalar-plus-nuclear
+    property (ChallengeNuclear.lean, SolutionNuclear.lean, comparator-nuclear.json,
+    NormAttainment/Nuclear/). It is also completely proved, but it is not imported by
+    Solution.lean and is not part of this entry. The repository has no sorry outside the
+    deliberate holes of the two Challenge files.
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:

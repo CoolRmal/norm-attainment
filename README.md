@@ -13,9 +13,9 @@ exists. Property 2 below contradicts a claim in the abstract of J. M. Baker (198
 papers cite as showing that the operator space $\mathcal L(X)$ is never reflexive for
 infinite-dimensional $X$; see [Relation to the literature](#relation-to-the-literature).
 
-The repository also contains an unfinished formalization of a second statement, on the
-scalar-plus-nuclear property, with its own specification and Comparator configuration; it is
-described [at the end](#the-second-statement-in-progress) and is not part of the main theorem.
+The repository also contains a formalization of a second statement, on the scalar-plus-nuclear
+property, with its own specification and Comparator configuration. It is also completely proved,
+but it is not part of the main theorem; it is described [at the end](#the-second-statement).
 
 ## The theorem
 
@@ -228,21 +228,30 @@ trigger of [`verify.yml`](.github/workflows/verify.yml), which can also run Palo
 mechanical preflight. On hosts without the Linux sandbox, `./scripts/verify-comparator.sh
 --preliminary` gives an unsandboxed local check.
 
-## The second statement (in progress)
+## The second statement
 
-At the authors' request the repository also formalizes, in progress, the main theorem of a
-second unrefereed draft produced with ChatGPT, *A proposed construction of a Banach space with
+At the authors' request the repository also formalizes the main theorem of a second unrefereed
+draft produced with ChatGPT, *A proposed construction of a Banach space with
 the scalar-plus-nuclear property* (12 December 2026). It is stated separately in
 [`ChallengeNuclear.lean`](ChallengeNuclear.lean) (`exists_scalar_plus_nuclear`, Comparator
 configuration [`comparator-nuclear.json`](comparator-nuclear.json)): over $\mathbb R$ and over
 $\mathbb C$, a separable infinite-dimensional Banach space with the Schur property on which every
 bounded operator is $\lambda I+S$ with $S$ nuclear and $\lvert\lambda\rvert+\nu(S)\le
 C\lVert T\rVert$, compact, approximable and nuclear operators coincide, the approximation
-property fails and $\ell_1$ embeds isometrically. Such a space would answer Problem 2 of
-G. Pisier (*Finite rank projections on Banach spaces and a conjecture of Grothendieck*, Proc.
-ICM Warsaw 1983). Its development ([`blueprint/Nuclear.md`](blueprint/Nuclear.md),
-`NormAttainment/Nuclear/`, entry point `SolutionNuclear.lean`) still has open lemmas, and the
-statement must not be read as proved until Comparator accepts it.
+property fails and $\ell_1$ embeds isometrically.
+
+Its development ([`blueprint/Nuclear.md`](blueprint/Nuclear.md), `NormAttainment/Nuclear/`, entry
+point `SolutionNuclear.lean`) is complete. The sandboxed Comparator (Lean's kernel, con-ron and
+NanoDa; GitHub Actions run 49052208093, commit 1fe474b) accepts it with only the axioms `propext`,
+`Classical.choice` and `Quot.sound`. As for the main theorem, the Lean proof was written by AI
+agents on 12 December 2026 and has not been checked by a human expert. One internal sub-lemma (a
+Gaussian tail bound) had been stated without a necessary hypothesis and was corrected; the
+statement in `ChallengeNuclear.lean` never changed ([`PLAN.md`](PLAN.md) records this).
+
+The draft addresses Problem 2 of G. Pisier (*Finite rank projections on Banach spaces and a
+conjecture of Grothendieck*, Proc. ICM Warsaw 1983, §5, p. 1037). We have not yet compared the
+formal statement with Pisier's formulation or written a literature account for it, so this
+README makes no claim about that problem.
 
 ## Authors
 

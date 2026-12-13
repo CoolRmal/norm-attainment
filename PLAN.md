@@ -303,3 +303,7 @@ approximation property). Blueprint: `blueprint/Nuclear.md` (verdict, deviations 
   `L_a = 2 (G₀ + √(2 (4 G₀³ + G₀² + 1)))`; Lemma `reg` for `d₀` is applied over the base
   `(Ω_m × Bool) × Ω₂`). With this merge every sub-leaf of Proposition `sim` is proved and the
   scalar-plus-nuclear development has no `sorry`; no statement of Theorem 2 changed.
+* 2026-12-12: the sandboxed Comparator (GitHub Actions run 49052208093, commit 1fe474b,
+  `comparator_config = comparator-nuclear.json`) accepts Theorem 2 with the Lean, NanoDa and
+  con-ron kernels (69063 declarations). README and `formalization.yaml` updated for the
+  registration of Theorem 1 (the repository has no `sorry` outside the two Challenge holes).
