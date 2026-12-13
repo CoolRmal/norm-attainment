@@ -1,12 +1,14 @@
 module
 
-public import NormAttainment.Nuclear.Sim.Basic
+public import NormAttainment.Nuclear.Sim.Moments
+public import NormAttainment.Nuclear.Sim.Split
 
 /-!
 # The data of Proposition `sim` (blueprint §4.5, first paragraph)
 
 `exists_simData` (leaf): the probabilistic part of the proof of Proposition `sim`, producing
-`SimData` with distortion `Cd G²` and a bound `La` depending only on `G`.
+`SimData` with distortion `Cd G²` and a bound `La` depending only on `G`, assembled from
+`exists_moments` (`Sim/Moments.lean`) and `exists_split` (`Sim/Split.lean`).
 -/
 
 @[expose] public section
@@ -21,30 +23,19 @@ namespace NormAttainment.Nuclear.Sim
 Proposition `sim`). There are `Cd ≥ 1` and, for each `G ≥ 1`, a bound `La` such that every input
 of `SimProperty` admits `SimData` with distortion `Cd G²` and bound `La`.
 
-*Proof.* Let `P = F / V ℓ₂ⁿ` and `Q = E / U ℓ₂ⁿ` (closed, finite-dimensional ranges). The
-lower bound `1/4` makes `V⁻¹ : V ℓ₂ⁿ → ℓ₂ⁿ` a Euclidean norm with distortion `4`, so
-`LiftProperty (range V) (Cl √2)` (`exists_isLiftConst`) and `LiftProperty.hasG_quotient` give
-`g(P), g(Q) ≤ G₀ = Cl √2 G`. Let `A : ℓ₂ⁿ → P*`, `eᵢ ↦ b(Ueᵢ, ·)` and `B : ℓ₂ⁿ → Q*`,
-`eᵢ ↦ b(·, Veᵢ)` (well defined by annihilation, `‖A‖, ‖B‖ ≤ 1`).
-1. `hasRep_dual` gives `a_*, d_*` on the cube with `‖a_*‖, ‖d_*‖ ≤ G₀`, `𝔼 εᵢ a_* = Aeᵢ` and
-   `𝔼 εᵢ d_* = Beᵢ`.
-2. `exists_mixed` (with `L₁ = L₂ = G₀`) represents `∑ Aeᵢ ⊗ Beᵢ` weakly by a series of cost
-   `≤ 4 G₀³`; with `-𝔼 a_* ⊗ d_*` (cost `≤ G₀²`) the tensor `R = ∑ Aeᵢ ⊗ Beᵢ - 𝔼 a_* ⊗ d_*`
-   is realized as `𝔼 m ⊗ l` on a finite uniform space (`exists_represent`) with
-   `‖m‖, ‖l‖ ≤ (2(4G₀³ + G₀² + 1))^{1/2}`; evaluations at `z ∈ P`, `z' ∈ Q` suffice since `P`,
-   `Q` are finite-dimensional.
-3. With a fresh sign `σ`: `a₀ = a_* + σ m`, `d₀ = d_* + σ l`, so `𝔼 εᵢ a₀ = Aeᵢ`,
-   `𝔼 εᵢ d₀ = Beᵢ`, `𝔼 a₀ ⊗ d₀ = ∑ Aeᵢ ⊗ Beᵢ`.
-4. `exists_reg` on both sides (fresh independent factors, mean zero) gives `a = a₀ + w`,
-   `d = d₀ + w'` with the same three identities and distortion `≤ C₁ G₀²` on
-   `{ξ·v + a(z)}` and on `{ξ·v + d(z')}`.
-5. `H = signSpan`, `P₀ = (I - P_H) a(P)`, `Q₀ = (I - P_H) d(Q)` are mutually orthogonal (the
-   tensor identity says `⟨a(z), d(z')⟩ = ⟨P_H a(z), P_H d(z')⟩`), `H + P₀ = {ξ·v + a(z)}` and
-   `H + Q₀ = {ξ·v + d(z')}`. After replication (`Ω₁ ↦ Ω₁ × Fin R`, which changes no norm,
-   moment or inner product) `exists_split` gives `P₁ ⊇ P₀`, `Q₁ ⊇ Q₀` with distortion
-   `C₂ C₁ G₀²`.
-Set `aF y = a([y])`, `dE x = d([x])`, `Cd = 2 C₂ C₁ Cl²` and `La = 2(G₀ + (2(4G₀³+G₀²+1))^{1/2})`.
-Then `a([y]) ∈ H + P₀ ⊥ Q₁` and `d([x]) ∈ H + Q₀ ⊥ P₁`. -/
+*Proof* (from `exists_moments` and `exists_split`; `Cd = C₂ Cm`, `La` from `exists_moments`).
+Take `aF, dE` on `{±1}ⁿ × Ω₀` from `exists_moments`. With `H = signSpan n Ω₀` (orthonormal
+basis `ξᵢ` for the averaged inner product, `sum_rad_mul_rad`) and `P_H f = ∑ᵢ 𝔼[ξᵢ f] ξᵢ`, let
+`P₀ = range (I - P_H) ∘ aF` and `Q₀ = range (I - P_H) ∘ dE`. Then `H ⊥ P₀`, `H ⊥ Q₀`, and
+`P₀ ⊥ Q₀` because the tensor identity says
+`𝔼 dE(x) aF(y) = ∑ᵢ 𝔼[ξᵢ dE(x)] 𝔼[ξᵢ aF(y)] = 𝔼 P_H dE(x) · P_H aF(y)`; moreover
+`H ⊔ P₀ = H ⊔ range aF` and `H ⊔ Q₀ = H ⊔ range dE`, so the distortion bounds carry over, and
+`dim (H ⊔ P₀ ⊔ Q₀) ≤ n + dim F + dim E`. Replicate: `Ω₁ = Ω₀ × Fin R` with `R` so large that
+`|{±1}ⁿ × Ω₁| ≥ N₀` of `exists_split`, pulling every function back along
+`(ε, (ω, r)) ↦ (ε, ω)` (averages, `l1Norm`, `l2Norm`, `Orth` and `signSpan` are compatible with
+this). `exists_split` gives `P₁ ⊇ P₀`, `Q₁ ⊇ Q₀` with distortion `C₂ Cm G²`. Finally
+`aF y ∈ H ⊔ P₀ ⊆ H ⊔ P₁` is orthogonal to `Q₁` (`H ⊥ Q₁`, `P₁ ⊥ Q₁`), and likewise
+`dE x ⊥ P₁`; the remaining fields of `SimData` are those of `exists_moments`. -/
 theorem exists_simData : ∃ Cd : ℝ, 1 ≤ Cd ∧ ∀ G : ℝ, 1 ≤ G → ∃ La : ℝ, 0 < La ∧
     ∀ (E F : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
       [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]

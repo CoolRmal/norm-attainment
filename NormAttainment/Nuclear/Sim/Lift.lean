@@ -1,6 +1,6 @@
 module
 
-public import NormAttainment.Nuclear.Sim.Basic
+public import NormAttainment.Nuclear.Sim.Kahane
 
 /-!
 # Lemma `lift` (blueprint §3.2, draft Lemma `lift`)

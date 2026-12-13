@@ -1,6 +1,10 @@
 module
 
-public import NormAttainment.Nuclear.Sim.Basic
+public import NormAttainment.Nuclear.Sim.Khintchine
+public import NormAttainment.Nuclear.Sim.Lift
+public import NormAttainment.Nuclear.Sim.Stable
+public import NormAttainment.Nuclear.Sim.Descent
+public import NormAttainment.Nuclear.Sim.Trace
 
 /-!
 # Proposition `sim` from its data (blueprint §4.5, second part)
