@@ -280,3 +280,8 @@ approximation property). Blueprint: `blueprint/Nuclear.md` (verdict, deviations 
   of separation on finite lists plus compactness of the simplex; `8G²` comes from the pointwise
   bound `|s| ≤ L + s²/L`; the rational weights are `⌈K p_k⌉ / N` with `N ≤ 2K`. They depend on the
   Khintchine sub-leaf `avg_sum_mul_rad_pow_four_le` of `wt/s-cube`.
+* 2026-12-12: merged `wt/s-cube`: the 13 sign-cube sub-leaves of `Sim/Khintchine.lean` (Khintchine
+  with `√3`, `g(ℓ₁ⁿ) ≤ √3`), `Sim/Noise.lean` (Walsh expansion, noise averaging, positivity, `L₂`
+  contraction, Parseval) and `Sim/Kahane.lean` (Bonami's (2,4) inequality, Kahane with constant 3)
+  are proved; `Khintchine.lean` reuses `Round/Khintchine.lean` through `Round.Sums`. With this
+  merge Lemmas `lift` and `dom` are sorry-free.
