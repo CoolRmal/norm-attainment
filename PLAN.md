@@ -129,7 +129,7 @@ approximation property). Blueprint: `blueprint/Nuclear.md` (verdict, deviations 
   approximable, Grothendieck's trace lemma under AP, bad projections ⇒ infinite dimension;
   `Free.lean`: bad projections and the isometric `ℓ₁` from the free summands. The assembly
   `Main.lean` and `Real.lean` are proved from the leaves.
-* [~] N1 Proposition `sim`: `exists_simProperty` (`Simultaneous.lean`) is assembled from
+* [x] N1 Proposition `sim`: `exists_simProperty` (`Simultaneous.lean`) is assembled from
   sub-leaves in `Sim/` (45 `sorry` in 21 files): Khintchine, the noise operators and Kahane on the
   sign cube (`wt/s-cube`), Lemma `lift` (`wt/s-lift`), pushouts, Lemma `stable`, the descent and
   the trace (`wt/s-push`), Lemma `dom` (`wt/s-dom`), Lemma `reg` and the representation
@@ -298,3 +298,8 @@ approximation property). Blueprint: `blueprint/Nuclear.md` (verdict, deviations 
   proof replicates first (`Ω₁ = Ω₀ × Fin (N₀ + 1)`, `N₀` from `exists_split` at
   `k = n + dim F + dim E`) and projects away from the sign span afterwards, so `Orth` need not be
   transported along the replication. Proposition `sim` now waits only for `exists_moments`.
+* 2026-12-12: merged `wt/s-reg`: Lemma `reg` (`exists_reg`, `C₁ = 2^10`), the representation
+  `exists_represent`, and the glue `exists_moments` (`C_m = 2 C₁ C_l²`, `G₀ = C_l √(√4) G`,
+  `L_a = 2 (G₀ + √(2 (4 G₀³ + G₀² + 1)))`; Lemma `reg` for `d₀` is applied over the base
+  `(Ω_m × Bool) × Ω₂`). With this merge every sub-leaf of Proposition `sim` is proved and the
+  scalar-plus-nuclear development has no `sorry`; no statement of Theorem 2 changed.
