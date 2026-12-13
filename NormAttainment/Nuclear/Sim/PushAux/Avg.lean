@@ -40,4 +40,16 @@ theorem radNorm_nonneg {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] {n
     (x : Fin n → X) : 0 ≤ radNorm x :=
   avg_nonneg fun _ => norm_nonneg _
 
+/-- If `X ≤ (a + δ)(c + δ)` for every `δ > 0`, then `X ≤ a c` (take
+`δ = min(1, ε / (a + c + 1))`). -/
+theorem le_mul_of_forall_pos {X a c : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c)
+    (h : ∀ δ > 0, X ≤ (a + δ) * (c + δ)) : X ≤ a * c := by
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  have hδ : 0 < min 1 (ε / (a + c + 1)) := lt_min one_pos (by positivity)
+  have h1 : min 1 (ε / (a + c + 1)) ≤ 1 := min_le_left _ _
+  have h2 : min 1 (ε / (a + c + 1)) * (a + c + 1) ≤ ε :=
+    (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
+  have h3 := mul_le_mul_of_nonneg_left h1 hδ.le
+  nlinarith [h _ hδ]
+
 end NormAttainment.Nuclear.Sim.PushAux
