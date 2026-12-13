@@ -270,3 +270,7 @@ approximation property). Blueprint: `blueprint/Nuclear.md` (verdict, deviations 
   J. M. Baker (Proc. AMS 85 (1982)) that `E` is finite-dimensional whenever `E ⊗̂π E*` is
   reflexive, which later papers cite as "`𝓛(X)` is never reflexive". The concurrency group of
   `verify.yml` now includes the event name, so a push no longer cancels a running dispatch.
+* 2026-12-12: merged `wt/s-lift`: Lemma `lift` (`exists_isLiftConst`), its `PiLp` corollary and
+  `hasG_quotient` are proved, with `Cl = 15` instead of the draft's `21 D^{1/4}` constant 21 (same
+  operator `Q = (4 O_t - O_{2t})/3`, a shorter estimate `‖P₁ f‖ ≤ 5 D^{1/4} ‖f‖`; the statement
+  only asks for some `Cl ≥ 1`). They depend on the Noise and Kahane sub-leaves of `wt/s-cube`.
