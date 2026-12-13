@@ -102,8 +102,8 @@ The C(K) representation of step 3 is also needed in Part R (bounded pointwise-nu
   dimension.
 * [x] C5 basic estimates: (low:q), (low:C), (low:full), (low:four).
 * [x] C6 Lemma `low:escape` and reflexivity of `X`.
-* [~] C7 the selection (low:select) and Lemma `low:one`.
-* [~] C8 the signed sums (low:ind).
+* [x] C7 the selection (low:select) and Lemma `low:one`.
+* [x] C8 the signed sums (low:ind).
 * [x] C9 operators: (low:legal), the scalar `λ`, (low:escapeop), `T - λ I` compact (from C6, C8).
 * [x] C10 the tensor `z = lim z_t`.
 * [x] C11 the upper estimate (low:upper) and the two uniformly Kadec–Klee norms.
@@ -116,7 +116,8 @@ of a Banach space with the scalar-plus-nuclear property*, research draft, 12 Dec
 part of the repository). Target: `exists_scalar_plus_nuclear` (any `RCLike 𝕜`: Schur property,
 `T = c I + S` with `S` nuclear and `|c| + ν(S) ≤ C ‖T‖`, uniqueness, compact = approximable =
 nuclear, failure of the approximation property, isometric copy of `ℓ₁`; over `ℂ` the copy of
-`ℓ₁` after an equivalent renorming), stated in `Challenge.lean` and, word for word, in
+`ℓ₁` after an equivalent renorming), stated in `ChallengeNuclear.lean` (Comparator configuration
+`comparator-nuclear.json`, entry point `SolutionNuclear.lean`) and, word for word, in
 `Nuclear/Main.lean`. Draft structure: §2 a quantity preserved by small pushouts (Pisier), §3 two
 estimates on the sign cube, §4 a simultaneous extension of two arrays (Proposition `sim`), §5 the
 norming pair `(X, Y)` by iteration (Schur property), §6 extracting a single scalar
@@ -128,16 +129,19 @@ approximation property). Blueprint: `blueprint/Nuclear.md` (verdict, deviations 
   approximable, Grothendieck's trace lemma under AP, bad projections ⇒ infinite dimension;
   `Free.lean`: bad projections and the isometric `ℓ₁` from the free summands. The assembly
   `Main.lean` and `Real.lean` are proved from the leaves.
-* [ ] N1 Proposition `sim` (`Simultaneous.lean`, `wt/n-sim`): to be decomposed further (§2–§4).
-* [ ] N2 one round (`Round.lean`, `wt/n-round`); N3 the limit of rounds (`Iteration.lean`,
-  `wt/n-iter`); N4 (target), (rep), `g(X)` and Lemma `schur` (`Limit.lean`, `Schur.lean`,
-  `wt/n-limit`).
-* [ ] N5 Lemma `distance` and Proposition `scalar` (`Distance.lean`, `Scalar.lean`,
-  `wt/n-scalar`).
-* [ ] N6 (repdual), Lemma `mixed`, Pietsch factorization and nuclearity (`Mixed.lean`,
-  `Pietsch.lean`, `Nuclearity.lean`, `wt/n-nuc`).
-* [ ] N7 complexification in `ℓ∞(ℕ; 𝕜)` and the inf-convolution renorming (`Complexify.lean`,
-  `Renorm.lean`, `wt/n-cx`).
+* [~] N1 Proposition `sim`: `exists_simProperty` (`Simultaneous.lean`) is assembled from
+  sub-leaves in `Sim/` (45 `sorry` in 21 files): Khintchine, the noise operators and Kahane on the
+  sign cube (`wt/s-cube`), Lemma `lift` (`wt/s-lift`), pushouts, Lemma `stable`, the descent and
+  the trace (`wt/s-push`), Lemma `dom` (`wt/s-dom`), Lemma `reg` and the representation
+  (`wt/s-reg`), the Gaussian matrix, nets and its operator norm (`wt/s-gauss`), and the range and
+  kernel bounds of Lemma `split` (`wt/s-kashin`).
+* [x] N2 one round (`Round.lean`, `Round/`); N3 the limit of rounds (`Iteration.lean`, `Iter/`);
+  N4 (target), (rep), `g(X)` and Lemma `schur` (`Limit.lean`, `Schur.lean`, `Lim/`).
+* [x] N5 Lemma `distance` and Proposition `scalar` (`Distance.lean`, `Scalar.lean`, `Scal/`).
+* [x] N6 (repdual), Lemma `mixed`, Pietsch factorization and nuclearity (`Mixed.lean`,
+  `Pietsch.lean`, `Nuclearity.lean`, `Nuc/`).
+* [x] N7 complexification in `ℓ∞(ℕ; 𝕜)` and the inf-convolution renorming (`Complexify.lean`,
+  `Renorm.lean`, `Cx/`).
 
 ## Log
 
@@ -247,3 +251,22 @@ approximation property). Blueprint: `blueprint/Nuclear.md` (verdict, deviations 
 * 2026-12-12: the sandboxed Comparator (GitHub Actions run 49012570454, Linux bubblewrap sandbox,
   `comparator_config = comparator-theorem1.json`, commit 0425623) accepts Theorem 1 with the
   Lean, NanoDa and con-ron kernels (52078 declarations).
+* 2026-12-12: merged `wt/n-cx`, `wt/n-limit`, `wt/n-iter`, `wt/n-scalar`, `wt/n-round` and
+  `wt/n-nuc`: 25 of the 26 leaves of Theorem 2 are proved; only Proposition `sim`
+  (`Simultaneous.lean`, `wt/n-sim`) is open. No statement had to change.
+* 2026-12-12: the two statements are split into separate Challenge/Solution pairs, because
+  Palomar records one entry per Comparator configuration and audits the whole Challenge module
+  of that entry: the main theorem keeps `Challenge`, `Solution` and `comparator.json`, and
+  `Solution` no longer imports the scalar-plus-nuclear development; Theorem 2 moves to
+  `ChallengeNuclear`, `SolutionNuclear` and `comparator-nuclear.json`
+  (`comparator-theorem1.json` removed). The workflow pins the Palomar submission pipeline
+  e54accd. `formalization.yaml` describes the main theorem only.
+* 2026-12-12: merged `wt/n-sim` (4d4ce1d). Proposition `sim` is proved from 45 sorry-marked
+  sub-leaves under `NormAttainment/Nuclear/Sim/`; its statement did not change. Lemma `split` takes
+  a route without Haar measure: a Gaussian matrix and union bounds over nets with outer measure
+  (see `Sim/Kashin.lean`). Seven workers prove the sub-leaves in parallel.
+* 2026-12-12: literature account of Theorem 1 for the Palomar registration (README, "Relation to
+  the literature"). Property 2 (reflexivity of `𝓛(X)`) contradicts the claim in the abstract of
+  J. M. Baker (Proc. AMS 85 (1982)) that `E` is finite-dimensional whenever `E ⊗̂π E*` is
+  reflexive, which later papers cite as "`𝓛(X)` is never reflexive". The concurrency group of
+  `verify.yml` now includes the event name, so a push no longer cancels a running dispatch.

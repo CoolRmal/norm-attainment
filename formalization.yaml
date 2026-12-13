@@ -1,0 +1,201 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+#
+# Metadata of the main theorem (Challenge.lean, comparator.json). The second, unfinished
+# statement of the repository (ChallengeNuclear.lean, comparator-nuclear.json) is not covered by
+# this file.
+version: "v0.4"
+
+project:
+  name: "A reflexive Banach space on which every bounded operator attains its norm"
+  description: >-
+    A Lean 4 and Mathlib formalization of the following theorem, for real and for complex
+    scalars: there is a separable, infinite-dimensional, reflexive Banach space X such that
+    (1) every bounded linear operator on X is, in exactly one way, a scalar multiple of the
+    identity plus a compact operator; (2) the Banach space L(X) of all bounded linear operators
+    on X, with the operator norm, is reflexive; and (3) every bounded linear operator on X
+    attains its norm, that is, ||Tx|| = ||T|| for some unit vector x. Property (3) answers
+    affirmatively Problem 12.1 of M. I. Ostrovskii in "Some open problems on functional analysis
+    and function theory" (Extracta Math. 20 (2005)), which asks whether there is an
+    infinite-dimensional Banach space on which every bounded operator attains its norm.
+    Together with the reflexivity of X, property (1) answers the question of S. A. Argyros and
+    R. G. Haydon (Acta Math. 206 (2011), section 9.4) whether a reflexive Banach space with the
+    scalar-plus-compact property exists. Property (2) contradicts the claim in the abstract of
+    J. M. Baker, "Reflexivity of operator spaces" (Proc. Amer. Math. Soc. 85 (1982)), that a
+    Banach space E is finite-dimensional whenever the projective tensor product of E and E* is
+    reflexive; later papers cite this claim as showing that L(X) is never reflexive for
+    infinite-dimensional X. README.md, section "Relation to the literature", discusses this
+    conflict.
+    The theorem and its informal proof come from an unpublished, unrefereed research draft
+    written with ChatGPT: a space with properties (1) and (2) is constructed in its Section 2 and
+    renormed by a Baire category argument in its Section 3. The Lean proof, written by AI agents,
+    follows the draft with several repairs; it is checked by Lean's kernel and an independent
+    kernel through Comparator but has not been checked by a human expert.
+  authors: ["Yongxi Lin", "Yuhao Lei", "Jiayuan Sheng"]
+  responsible_maintainers: ["Yongxi Lin", "Yuhao Lei", "Jiayuan Sheng"]
+  license: "Apache-2.0"
+
+sources:
+  - title: "An infinite-dimensional Banach space on which every bounded operator attains its norm (unpublished research draft, 12 December 2026)"
+    type: "original-proof"
+    relationship: "other"
+    location: "Theorem 1, Sections 2 and 3"
+    note: >-
+      The result was first stated and proved informally in this 19-page draft, produced with
+      ChatGPT (OpenAI) at the direction of Yongxi Lin on 12 December 2026. The draft is not
+      refereed, not publicly available and not part of the repository, so it cannot be
+      independently confirmed; this formalization is the first public presentation of the
+      result. The Lean proof follows the draft's construction but re-chooses or repairs several
+      steps (see fidelity.divergences and README.md).
+    author_endorsement: "n/a"
+  - title: "Some open problems on functional analysis and function theory"
+    contributors:
+      - {name: "M. I. Ostrovskii", role: "problem-proposer (Problem 12.1)"}
+    id: "Extracta Math. 20 (2005), no. 1, 51-70"
+    type: "paper"
+    relationship: "background"
+    location: "Problem 12.1"
+    note: "Problem 12.1 asks whether there is an infinite-dimensional Banach space on which every bounded linear operator attains its norm; property (3) of the theorem answers it affirmatively, for real and for complex scalars."
+    author_endorsement: "not-contacted"
+
+  - title: "A hereditarily indecomposable L-infinity-space that solves the scalar-plus-compact problem"
+    authors: ["S. A. Argyros", "R. G. Haydon"]
+    id: "Acta Math. 206 (2011), 1-54; doi:10.1007/s11511-011-0058-y; arXiv:0903.3921"
+    type: "paper"
+    relationship: "background"
+    location: "Section 9.4"
+    note: "Constructs the first space with the scalar-plus-compact property (an L-infinity-space, not reflexive) and remarks that it is unknown whether a reflexive one exists; property (1), with the reflexivity of X, gives one."
+    author_endorsement: "not-contacted"
+  - title: "Reflexivity of operator spaces"
+    authors: ["J. M. Baker"]
+    id: "Proc. Amer. Math. Soc. 85 (1982), no. 3, 366-368; doi:10.1090/S0002-9939-1982-0656104-0"
+    type: "paper"
+    relationship: "background"
+    location: "abstract (the consequence for the projective tensor product, cited elsewhere as Corollary 2)"
+    note: "The abstract states that E is finite-dimensional whenever the projective tensor product of E and E* is reflexive, with no approximation property assumed in this case; for reflexive E this says that L(E) is not reflexive, which property (2) contradicts. Only the abstract was consulted; see README.md."
+    author_endorsement: "not-contacted"
+  - title: "Reflexivity of L(E, F)"
+    authors: ["J. R. Holub"]
+    id: "Proc. Amer. Math. Soc. 39 (1973), 175-177"
+    type: "paper"
+    relationship: "background"
+    note: "For reflexive spaces, one of them with the approximation property, L(E, F) is reflexive exactly when every operator is compact; so the space X of the theorem must fail the approximation property, and it does."
+    author_endorsement: "not-contacted"
+  - title: "On the existence of non-norm-attaining operators"
+    authors: ["S. Dantas", "M. Jung", "G. Martinez-Cervantes"]
+    id: "J. Inst. Math. Jussieu 22 (2023), 1023-1035; arXiv:2102.06452"
+    type: "paper"
+    relationship: "background"
+    note: "On a reflexive space with the bounded compact approximation property, every operator attains its norm only if every operator is compact; the space X of the theorem fails that property, as it must."
+    author_endorsement: "not-contacted"
+  - title: "On operators whose adjoints or second adjoints attain their norms"
+    authors: ["S. Dantas", "M. Jung", "M. Martin"]
+    id: "arXiv:2609.00794"
+    type: "preprint"
+    relationship: "background"
+    note: "Describes Ostrovskii's question as a long-standing open problem (September 2026)."
+    author_endorsement: "not-contacted"
+  - title: "The principle of local reflexivity and an extension of the identity B(E,X**) = B(E,X)**"
+    authors: ["R. Faal", "H. R. Ebrahimi Vishki"]
+    id: "arXiv:2112.00099"
+    type: "preprint"
+    relationship: "background"
+    location: "Theorem 3.2 and Corollary 3.3"
+    note: "Claims, without the approximation property, that a reflexive B(E, X) consists of approximable operators and that B(E) is reflexive only for finite-dimensional E; property (2) contradicts both. README.md points to the step of the proof that needs the approximation property."
+    author_endorsement: "not-contacted"
+  - title: "Algebras of diagonal operators of the form scalar-plus-compact are Calkin algebras"
+    authors: ["P. Motakis", "D. Puglisi", "A. Tolias"]
+    id: "Michigan Math. J. 69 (2020); arXiv:1711.01340"
+    type: "paper"
+    relationship: "background"
+    location: "Remark 8.5"
+    note: "States, citing Baker's Corollary 2, that a Banach space X with reflexive L(X) is finite-dimensional; property (2) contradicts this."
+    author_endorsement: "not-contacted"
+  - title: "Reflexive Calkin algebras"
+    authors: ["P. Motakis", "A. Pelczar-Barwacz"]
+    id: "J. Eur. Math. Soc. (2025), doi:10.4171/JEMS/1709; arXiv:2401.18037"
+    type: "paper"
+    relationship: "background"
+    location: "Section 1 (introduction)"
+    note: "States, citing Baker, that L(X) is non-reflexive for every infinite-dimensional Banach space X; property (2) contradicts this."
+    author_endorsement: "not-contacted"
+
+classification:
+  arxiv: ["math.FA"]
+  msc2020: ["46B03", "46B04", "46B10", "46B20", "46B28", "47B07"]
+
+status:
+  scope: >-
+    This entry covers the main theorem
+    NormAttainment.exists_reflexive_space_every_operator_attains_norm (Challenge.lean,
+    comparator.json), which is completely proved: its proof (the import closure of Solution.lean)
+    contains no sorry and uses only the axioms propext, Classical.choice and Quot.sound. The
+    repository also contains an unfinished formalization of a second statement, on the
+    scalar-plus-nuclear property (ChallengeNuclear.lean, SolutionNuclear.lean,
+    comparator-nuclear.json, NormAttainment/Nuclear/); it is not imported by Solution.lean and is
+    not part of this entry. The sorry_count below counts the open lemmas of that second
+    development (45 sorry-marked sub-leaves of its Proposition sim under
+    NormAttainment/Nuclear/Sim/); it excludes the deliberate holes of the two Challenge files.
+  sorry_count: 45
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "NormAttainment.exists_reflexive_space_every_operator_attains_norm"
+      file: "Challenge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "other"
+      models: ["ChatGPT (OpenAI; model version not recorded)"]
+      tool_setup: "The informal draft (statement and proof) was produced with ChatGPT at the direction of Yongxi Lin."
+      prompting_notes: "The draft was not refereed or checked by a human expert before formalization."
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        One orchestrating Claude Code session wrote Challenge.lean from the draft, designed the
+        module structure and the interfaces, had architect agents write blueprints and Lean
+        skeletons with sorry-marked leaves, delegated the leaves to parallel sub-agents working in
+        separate git worktrees, and merged and checked their work (builds, axiom audits, an
+        independent audit of the statement and one of Section 2 of the draft, and Comparator).
+      cost:
+        wall_time: "about 7.5 hours on 12 December 2026 for the main theorem (first commit 06:34, main theorem proved 13:48, UTC-5)"
+        hardware: "one laptop (16 GB) plus API inference"
+      prompting_notes: "The human authors set the goals (formalize the draft's main theorem, pass Comparator, register on Palomar) and the constraints; the Lean code was written by the agents."
+  notes: "Spend was not recorded."
+
+fidelity:
+  divergences: >-
+    Statement: reflexivity of X and of L(X) is stated as surjectivity of Mathlib's canonical
+    embedding into the bidual (NormedSpace.inclusionInDoubleDual); the scalar field is any RCLike
+    field (that is, the reals or the complex numbers); the space X lives in the universe of the
+    scalar field. The draft's Szlenk index statements are not formalized (they are not needed for
+    the theorem). Proof: (i) the Walsh data of Section 2 use, instead of a uniformly random
+    column permutation of Sylvester's Hadamard matrix, columns given by the graph of a random map
+    (ZMod 2)^(2t) -> (ZMod 2)^3, with Chernoff and union bounds; (ii) the escape decomposition
+    uses a deterministic choice (the child with the largest value) instead of a random choice of
+    one constituent per entry; (iii) reflexivity of X goes through a criterion with a norming
+    countable set and weak sequential compactness, proved with measures, instead of the
+    Eberlein-Smulian and Krein-Smulian theorems; (iv) reflexivity of L(X) is proved by showing
+    that every functional on L(X) lies in the closed span of the elementary tensors x (x) f
+    (Riesz-Markov-Kakutani on a compact space of triples), instead of the draft's
+    Eberlein-Smulian argument for the projective tensor product; (v) the perturbation step of
+    Section 3 is reconstructed as recorded in blueprint/Perturb.md, section 0 (the gain as an
+    inequality on operators, a quantitative local test from uniform rotundity, a primal inequality
+    instead of the bipolar theorem, a refined case analysis, explicit constants); the draft's
+    residual set of good norms is replaced by one good norm, which suffices; (vi) the dual
+    uniformly Kadec-Klee constant is 22 instead of 20 (sum of k^-2)^(1/8).
+
+review:
+  status: "agent-reviewed; formal statement checked by an author"
+  reviewers: ["an independent Claude Code sub-agent (claude-opus-5-5): audit of the formal statement against the draft, and audit of Section 2 of the draft"]
+  notes: >-
+    Yongxi Lin, one of the authors, checked the formal statement in Challenge.lean against the
+    draft. An independent agent also compared the statement with the draft and found it
+    faithful, and a separate agent audit of Section 2 of the draft found the argument correct up
+    to presentation gaps. No human expert outside the authors has checked the informal draft or
+    the formal proof; the Lean proof is checked by Lean's kernel and by con-ron (and NanoDa)
+    through Comparator. The literature account in README.md was assembled by agents from the
+    primary sources (for Baker's 1982 paper, from its abstract only).
