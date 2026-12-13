@@ -2,6 +2,7 @@ module
 
 public import NormAttainment.Nuclear.Sim.Kashin.Gaussian
 public import NormAttainment.Nuclear.Sim.Kashin.Net
+public import NormAttainment.Nuclear.Sim.Kashin.KashinAux.Range
 
 /-!
 # The range side of the Kashin splitting (for Lemma `split`, blueprint §4.4)
@@ -36,6 +37,32 @@ theorem range_bad_le {R : ℝ} (hR : 0 < R) : ∃ c₁ : ℝ, 0 < c₁ ∧ ∀ k
       ∀ W : Submodule ℝ (Ω → ℝ), Module.finrank ℝ W ≤ k →
         gaussMat Ω m {Γ | OpNormLe R Γ ∧ ∃ y : Fin m → ℝ, ∑ j, y j ^ 2 = 1 ∧
           ∃ w ∈ W, l1Norm (gApply Γ y - w) < c₁} ≤ 1 / 4 := by
-  sorry
+  obtain ⟨c₁, hc₁, hc₁2, habc⟩ := KashinAux.exists_range_const hR
+  refine ⟨c₁, hc₁, fun k => ?_⟩
+  set B : ℝ := 5 + 2 * R / c₁ with hBdef
+  have hB : 1 ≤ B := by
+    have : 0 ≤ 2 * R / c₁ := by positivity
+    linarith
+  obtain ⟨N₀, hN₀⟩ := pow_unbounded_of_one_lt (4 * B ^ k) (one_lt_two : (1 : ℝ) < 2)
+  refine ⟨N₀ + 1, fun Ω _ hN m hm W hW => ?_⟩
+  have hNpos : 0 < Fintype.card Ω := by omega
+  refine (KashinAux.range_measure_le hR hc₁ hNpos W).trans ?_
+  rw [show (1 / 4 : ENNReal) = ENNReal.ofReal (1 / 4) by
+    rw [ENNReal.ofReal_div_of_pos (by norm_num)]; simp]
+  apply ENNReal.ofReal_le_ofReal
+  set N := Fintype.card Ω with hNdef
+  have h1 : (1 + 2 * R / c₁) ^ m * (18 * c₁) ^ N ≤ (1 / 2) ^ N :=
+    KashinAux.pow_mul_pow_le_half_pow (by positivity) (by positivity) hc₁2 habc hm
+  have h2 : B ^ Module.finrank ℝ W ≤ B ^ k := pow_le_pow_right₀ hB hW
+  have h3 : 4 * B ^ k < 2 ^ N :=
+    hN₀.trans_le (pow_le_pow_right₀ one_le_two (by omega))
+  have h2N : (0 : ℝ) < 2 ^ N := by positivity
+  calc (1 + 2 * R / c₁) ^ m * B ^ Module.finrank ℝ W * (18 * c₁) ^ N
+      = B ^ Module.finrank ℝ W * ((1 + 2 * R / c₁) ^ m * (18 * c₁) ^ N) := by ring
+    _ ≤ B ^ k * (1 / 2) ^ N := by gcongr
+    _ = B ^ k / 2 ^ N := by rw [div_pow, one_pow]; ring
+    _ ≤ 1 / 4 := by
+        rw [div_le_div_iff₀ h2N (by norm_num)]
+        linarith
 
 end NormAttainment.Nuclear.Sim.Kashin
