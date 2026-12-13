@@ -1,8 +1,8 @@
 {
-  "challenge_module": "Challenge",
-  "solution_module": "Solution",
+  "challenge_module": "ChallengeNuclear",
+  "solution_module": "SolutionNuclear",
   "theorem_names": [
-    "NormAttainment.exists_reflexive_space_every_operator_attains_norm"
+    "NormAttainment.exists_scalar_plus_nuclear"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -50,7 +50,7 @@ def IsNuclearRep (f : ℕ → StrongDual 𝕜 X) (y : ℕ → X) (S : X → X) :
 
 variable (𝕜 X)
 
-/-- The Schur property, in the form of `Challenge.lean`: weakly convergent sequences converge
+/-- The Schur property, in the form of `ChallengeNuclear.lean`: weakly convergent sequences converge
 in norm. -/
 def HasSchur : Prop :=
   ∀ (u : ℕ → X) (x : X), (∀ f : StrongDual 𝕜 X, Tendsto (fun n => f (u n)) atTop (𝓝 (f x))) →
@@ -72,7 +72,7 @@ def HasBadProjections (K : ℝ) : Prop :=
     ∀ x, ‖∑ i, f i x • y i‖ ≤ K * Real.sqrt m * ‖x‖
 
 /-- The isomorphism-invariant properties of the space of Theorem 2, from which every clause
-of `Challenge.lean` except the isometric copy of `ℓ₁` follows (`IsGood.challenge`). -/
+of `ChallengeNuclear.lean` except the isometric copy of `ℓ₁` follows (`IsGood.challenge`). -/
 structure IsGood : Prop where
   complete : CompleteSpace X
   separable : TopologicalSpace.SeparableSpace X

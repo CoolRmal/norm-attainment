@@ -8,7 +8,7 @@ public import NormAttainment.Nuclear.Renorm
 /-!
 # Theorem 2: a Banach space with the scalar-plus-nuclear property (interface)
 
-The statement of `Challenge.lean`, word for word, proved in `NormAttainment/Nuclear/` from the
+The statement of `ChallengeNuclear.lean`, word for word, proved in `NormAttainment/Nuclear/` from the
 draft *A proposed construction of a Banach space with the scalar-plus-nuclear property*
 (unpublished, 12 December 2026). See `PLAN.md`, Part N.
 -/

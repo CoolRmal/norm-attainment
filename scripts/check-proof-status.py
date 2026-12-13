@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Report the axiom dependencies of every Comparator target in the development.
 
-The targets are read from comparator.json. A target that depends on `sorryAx` (or on any
+The targets are read from the Comparator configurations (comparator.json for the main theorem,
+comparator-nuclear.json for the scalar-plus-nuclear statement). A target that depends on `sorryAx` (or on any
 axiom other than propext, Quot.sound and Classical.choice) is unfinished. The intentional
 holes of the independent Challenge are not imported or audited. With `--strict` the script
 fails unless every target is complete; without it, it only reports.
@@ -15,13 +16,15 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 PERMITTED = {"propext", "Quot.sound", "Classical.choice"}
+CONFIGS = ["comparator.json", "comparator-nuclear.json"]
 
 
 def main() -> int:
     strict = "--strict" in sys.argv[1:]
-    config = json.loads((ROOT / "comparator.json").read_text(encoding="utf-8"))
-    targets = config["theorem_names"]
-    source = "module\n\nimport Solution\n\n" + "\n".join(
+    configs = [json.loads((ROOT / name).read_text(encoding="utf-8")) for name in CONFIGS]
+    targets = [t for config in configs for t in config["theorem_names"]]
+    imports = sorted({config["solution_module"] for config in configs})
+    source = "module\n\n" + "".join(f"import {m}\n" for m in imports) + "\n" + "\n".join(
         f"#print axioms {name}" for name in targets) + "\n"
     with tempfile.TemporaryDirectory(prefix="norm-attainment-axioms-") as directory:
         audit = Path(directory) / "Audit.lean"

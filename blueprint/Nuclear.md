@@ -1,6 +1,6 @@
 # Blueprint N: a Banach space with the scalar-plus-nuclear property
 
-Target: `NormAttainment.exists_scalar_plus_nuclear` (Theorem 2 of `Challenge.lean`, any
+Target: `NormAttainment.exists_scalar_plus_nuclear` (Theorem 2, stated in `ChallengeNuclear.lean`, any
 `RCLike 𝕜`, `X : Type u`), proved in `NormAttainment/Nuclear/Main.lean` from the leaves listed in
 §11. Source: the unrefereed draft *A proposed construction of a Banach space with the
 scalar-plus-nuclear property* (12 December 2026, `ScalarPlusNuclear.tex`, not in the repository).

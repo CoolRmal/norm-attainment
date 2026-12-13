@@ -2,8 +2,8 @@
 """Check the Lean source requirements of the Palomar policy (December 2026).
 
 Every committed `.lean` file outside `.lake` must use Lean's module system (its first
-non-comment token is `module`) and have at most 10,000 physical lines; `Challenge.lean`
-has at most 1,000 lines and 100 KiB. `.lean` symlinks are refused.
+non-comment token is `module`) and have at most 10,000 physical lines; the Challenge modules
+(`Challenge.lean`, `ChallengeNuclear.lean`) have at most 1,000 lines and 100 KiB. `.lean` symlinks are refused.
 """
 from pathlib import Path
 import re
@@ -11,6 +11,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
+CHALLENGES = {"Challenge.lean", "ChallengeNuclear.lean"}
 
 
 def tracked_lean_files() -> list[Path]:
@@ -57,11 +58,11 @@ def main() -> int:
         if first_token(text) != "module":
             print(f"{rel}: does not start with the `module` header")
             failed = True
-        limit = 1000 if rel.as_posix() == "Challenge.lean" else 10000
+        limit = 1000 if rel.as_posix() in CHALLENGES else 10000
         if lines > limit:
             print(f"{rel}: {lines} lines exceed the limit {limit}")
             failed = True
-        if rel.as_posix() == "Challenge.lean" and len(data) > 100 * 1024:
+        if rel.as_posix() in CHALLENGES and len(data) > 100 * 1024:
             print(f"{rel}: {len(data)} bytes exceed 100 KiB")
             failed = True
     if not failed:

@@ -1,6 +1,6 @@
 name = "norm_attainment"
 version = "0.1.0"
-defaultTargets = ["Challenge", "Solution"]
+defaultTargets = ["Challenge", "Solution", "ChallengeNuclear", "SolutionNuclear"]
 
 [leanOptions]
 autoImplicit = false
@@ -16,6 +16,12 @@ name = "Challenge"
 
 [[lean_lib]]
 name = "Solution"
+
+[[lean_lib]]
+name = "ChallengeNuclear"
+
+[[lean_lib]]
+name = "SolutionNuclear"
 
 [[lean_lib]]
 name = "NormAttainment"

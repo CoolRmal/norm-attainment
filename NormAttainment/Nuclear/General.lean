@@ -15,7 +15,7 @@ Blueprint `blueprint/Nuclear.md`, §1 (N0 of `PLAN.md`). Over any `RCLike 𝕜`:
   operator is the trace of the operator (`trace_eq_of_approx`, Grothendieck);
 * biorthogonal systems of every length force infinite dimension.
 
-From these, `IsGood.challenge` proves every clause of `Challenge.lean` except the copy of `ℓ₁`:
+From these, `IsGood.challenge` proves every clause of `ChallengeNuclear.lean` except the copy of `ℓ₁`:
 uniqueness of the decomposition (nuclear operators are compact, the identity is not), compact
 `=` approximable `=` nuclear (a compact `T = c I + S` has `c = 0`), and the failure of the
 approximation property (the projections of `HasBadProjections` have trace `m` but nuclear cost
@@ -162,7 +162,7 @@ theorem hasSum_trace_comp_finiteRank {m : ℕ} (f₀ : Fin m → StrongDual 𝕜
     exact Finset.sum_congr rfl fun i _ => hterm (f₀ i) (y₀ i)
 
 /-- **Grothendieck.** Under the approximation property (in the compact-set form of
-`Challenge.lean`), a nuclear representation of a finite-rank operator `∑ᵢ f₀ᵢ(·) y₀ᵢ` has the
+`ChallengeNuclear.lean`), a nuclear representation of a finite-rank operator `∑ᵢ f₀ᵢ(·) y₀ᵢ` has the
 same trace. (Write `yⱼ = aⱼ zⱼ` with `zⱼ → 0`, `∑ ‖fⱼ‖ ‖yⱼ‖ ... < ∞` and `aⱼ‖...‖` still summable,
 approximate the identity on `{zⱼ} ∪ {0} ∪ {y₀ᵢ}` by a finite-rank `F`, and use that both traces
 agree for `F ∘ (·)`.) -/
@@ -313,7 +313,7 @@ theorem scalar_eq_zero_of_isCompactOperator [CompleteSpace X] (hinf : ¬ FiniteD
   rwa [h2] at h1
 
 /-- **Assembly.** Every clause of Theorem 2 except separability, infinite dimension, completeness
-(fields of `IsGood`) and the copy of `ℓ₁`, in the words of `Challenge.lean`. -/
+(fields of `IsGood`) and the copy of `ℓ₁`, in the words of `ChallengeNuclear.lean`. -/
 theorem IsGood.challenge (hX : IsGood 𝕜 X) :
     (∀ (u : ℕ → X) (x : X),
         (∀ f : StrongDual 𝕜 X, Filter.Tendsto (fun n => f (u n)) Filter.atTop (nhds (f x))) →

@@ -13,13 +13,13 @@ on:
         type: boolean
         default: true
       comparator_config:
-        description: Comparator configuration (comparator.json lists every target; comparator-theorem1.json only Theorem 1)
+        description: Comparator configuration (comparator.json is the main theorem; comparator-nuclear.json the scalar-plus-nuclear statement)
         required: true
         type: choice
         default: comparator.json
         options:
           - comparator.json
-          - comparator-theorem1.json
+          - comparator-nuclear.json
       preflight:
         description: Run Palomar's full mechanical preflight
         required: true
@@ -31,7 +31,6 @@ on:
         type: choice
         options:
           - ""
-
           - I am a responsible author or maintainer
           - I have approval from a responsible author or maintainer
 
@@ -62,7 +61,7 @@ jobs:
           use-github-cache: true
           use-mathlib-cache: true
       - name: Build the development and the independent specification
-        run: lake build NormAttainment Challenge Solution
+        run: lake build NormAttainment Challenge Solution ChallengeNuclear SolutionNuclear
       - name: Report which targets are proved
         run: python3 scripts/check-proof-status.py
 
@@ -128,11 +127,11 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.preflight
     needs: preflight-inputs
     # This verifies the exact public snapshot; it does not submit or register it.
-    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@c24b5f1d249c7ada417b13c4875b126a40b693eb
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e54accd4d2753bddebc7a485cad6f6ca73ec6df5
     with:
       repository: ${{ github.repository }}
       commit: ${{ github.sha }}
-      pipeline_commit: c24b5f1d249c7ada417b13c4875b126a40b693eb
+      pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
       request_id: ${{ needs.preflight-inputs.outputs.request_id }}
       mode: full
       execution_profile: palomar-standard-v1
