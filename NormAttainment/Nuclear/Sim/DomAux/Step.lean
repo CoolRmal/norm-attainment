@@ -58,7 +58,7 @@ theorem abs_sum_mul_le_norm_mul_norm {m : ℕ} (h v : EuclideanSpace ℝ (Fin m)
         rw [mul_pow, EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq]
 
 /-- **The bootstrap step** in the proof of `M ≤ 8 G²` (Lemma `dom`). -/
-theorem sum_norm_le_step [FiniteDimensional ℝ P] {G : ℝ} (hG : 1 ≤ G) (hP : HasG P G) {M : ℝ}
+theorem sum_norm_le_step {G : ℝ} (hG : 1 ≤ G) (hP : HasG P G) {M : ℝ}
     (hM : ∀ (m : ℕ) (B : P →L[ℝ] EuclideanSpace ℝ (Fin m)) (k : ℕ) (y : Fin k → P),
       ‖B‖ ≤ 1 → (∀ p : StrongDual ℝ P, ‖p‖ ≤ 1 → ∑ i, |p (y i)| ≤ 1) →
         ∑ i, ‖B (y i)‖ ≤ M)
