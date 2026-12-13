@@ -274,3 +274,9 @@ approximation property). Blueprint: `blueprint/Nuclear.md` (verdict, deviations 
   `hasG_quotient` are proved, with `Cl = 15` instead of the draft's `21 D^{1/4}` constant 21 (same
   operator `Q = (4 O_t - O_{2t})/3`, a shorter estimate `‖P₁ f‖ ≤ 5 D^{1/4} ‖f‖`; the statement
   only asks for some `Cl ≥ 1`). They depend on the Noise and Kahane sub-leaves of `wt/s-cube`.
+* 2026-12-12: merged `wt/s-dom`: Lemma `dom` (`sum_norm_le_of_hasG` with `8G²`, `exists_dom` with
+  `32G²`). Deviations from the draft, recorded in `Dom.lean`: the minimax step is one separation
+  in `ℝ^{D₀}` (the open negative orthant against the convex hull of the constraint vectors) instead
+  of separation on finite lists plus compactness of the simplex; `8G²` comes from the pointwise
+  bound `|s| ≤ L + s²/L`; the rational weights are `⌈K p_k⌉ / N` with `N ≤ 2K`. They depend on the
+  Khintchine sub-leaf `avg_sum_mul_rad_pow_four_le` of `wt/s-cube`.
