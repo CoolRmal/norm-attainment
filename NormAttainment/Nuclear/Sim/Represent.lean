@@ -1,6 +1,7 @@
 module
 
 public import NormAttainment.Nuclear.Sim.Basic
+public import NormAttainment.Nuclear.Sim.RegAux.Represent
 
 /-!
 # Realizing a tensor as `𝔼 m ⊗ l` (blueprint §4.5, "realize it as `𝔼 m ⊗ l`")
@@ -38,6 +39,17 @@ theorem exists_represent {Z W : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z
       ∀ (f : StrongDual ℝ Z) (h : StrongDual ℝ W),
         avg (fun ω => f (m ω) * h (l ω)) =
           ∑' j, f (z j) * h (w j) + ∑ k, f (z' k) * h (w' k) := by
-  sorry
+  obtain ⟨ι, _, x, y, hcost, hid⟩ := RegAux.exists_finite_family z w hsum
+  have hC0 : 0 ≤ C := (add_nonneg (tsum_nonneg fun j => by positivity)
+    (Finset.sum_nonneg fun k _ => by positivity)).trans hC
+  obtain ⟨Ω, _, _, m, l, hml, havg⟩ :=
+    RegAux.exists_avg_eq_sum (Sum.elim x z') (Sum.elim y w') (C := C + 1) (by linarith) (by
+      rw [Fintype.sum_sum_type]
+      simp only [Sum.elim_inl, Sum.elim_inr]
+      linarith)
+  refine ⟨Ω, inferInstance, inferInstance, m, l, hml, fun f h => ?_⟩
+  rw [havg, Fintype.sum_sum_type]
+  simp only [Sum.elim_inl, Sum.elim_inr]
+  rw [hid]
 
 end NormAttainment.Nuclear.Sim
