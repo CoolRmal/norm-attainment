@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 #
-# Metadata of the main theorem (Challenge.lean, comparator.json). The second, unfinished
-# statement of the repository (ChallengeNuclear.lean, comparator-nuclear.json) is not covered by
-# this file.
+# Metadata of the main theorem (Challenge.lean, comparator.json). The second statement of the
+# repository (ChallengeNuclear.lean, comparator-nuclear.json) is proved as well, but it is not
+# covered by this file.
 version: "v0.4"
 
 project:

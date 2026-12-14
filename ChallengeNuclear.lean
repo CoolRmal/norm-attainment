@@ -7,8 +7,8 @@ public import Mathlib
 
 This file imports only Mathlib. It is the independent specification of the second statement of
 the repository (Theorem 2); its Comparator configuration is `comparator-nuclear.json`. The theorem
-has a deliberate proof hole. Its formalization is **in progress**: the proof is being developed in
-`NormAttainment/Nuclear/` and is collected in `SolutionNuclear`, which does not import this file.
+has a deliberate proof hole; the proof is in `NormAttainment/Nuclear/` and is collected in
+`SolutionNuclear`, which does not import this file.
 
 The theorem below states the main theorem and two of the three supplementary checks (the isometric copy of
 `ℓ₁` and the failure of the approximation property) of the second research draft
